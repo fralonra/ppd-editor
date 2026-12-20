@@ -1,5 +1,5 @@
 use eframe::{
-    egui::{CursorIcon, Response, Sense, Ui, Widget, WidgetText},
+    egui::{CursorIcon, Response, Sense, StrokeKind, Ui, UiBuilder, Widget, WidgetText},
     epaint::{pos2, vec2, Color32, Rect, Stroke, Vec2},
 };
 use material_icons::{icon_to_char, Icon};
@@ -50,6 +50,7 @@ impl<'a> Widget for ImageUpload<'a> {
                     rect,
                     self.rounding,
                     Stroke::new(self.rounding.min(self.size * 0.5), ui.visuals().window_fill),
+                    StrokeKind::Middle,
                 );
 
                 if self.editable || self.removable {
@@ -97,8 +98,9 @@ impl<'a> Widget for ImageUpload<'a> {
                             );
 
                             let content_rect = Rect::from_center_size(rect.center(), content_size);
+                            let builder = UiBuilder::new().max_rect(content_rect);
 
-                            ui.allocate_ui_at_rect(content_rect, |ui| {
+                            ui.scope_builder(builder, |ui| {
                                 ui.horizontal_centered(|ui| {
                                     if self.editable {
                                         let resp = ui.button(icon_to_char(Icon::Edit).to_string());
@@ -158,7 +160,8 @@ impl<'a> Widget for ImageUpload<'a> {
             }
         }
 
-        ui.painter().rect_stroke(rect, self.rounding, stroke);
+        ui.painter()
+            .rect_stroke(rect, self.rounding, stroke, StrokeKind::Middle);
 
         response
     }

@@ -60,7 +60,7 @@ impl<'a> Modal<'a> {
             .fixed_pos(self.position)
             .order(Order::Background)
             .show(ctx, |ui| {
-                let area = self.area.unwrap_or(ui.input(|input| input.screen_rect));
+                let area = self.area.unwrap_or(ui.input(|input| input.content_rect()));
 
                 let resp = ui.allocate_response(area.size(), Sense::hover());
 

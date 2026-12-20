@@ -8,14 +8,11 @@ mod storage;
 mod ui;
 mod widgets;
 
-use std::collections::{HashMap, VecDeque};
+use std::collections::{HashMap, HashSet, VecDeque};
 
 use eframe::{
-    egui::Context,
-    epaint::{
-        ahash::{HashSet, HashSetExt},
-        Pos2, Vec2,
-    },
+    egui::Ui,
+    epaint::{Pos2, Vec2},
     App, CreationContext, Frame,
 };
 use paperdoll_tar::paperdoll::{PaperdollFactory, Point};
@@ -164,11 +161,12 @@ struct EditorApp {
 }
 
 impl App for EditorApp {
-    fn update(&mut self, ctx: &Context, frame: &mut Frame) {
+    fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
         self.prepare();
 
-        self.ui(ctx);
+        self.ui(ui);
 
+        let ctx = ui.ctx();
         self.handle_shortcut(ctx);
 
         if let Err(err) = self.handle_actions(ctx, frame) {

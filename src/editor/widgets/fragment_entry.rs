@@ -1,5 +1,5 @@
 use eframe::{
-    egui::{Response, Sense, TextStyle, Ui, Widget, WidgetText},
+    egui::{Response, Sense, StrokeKind, TextStyle, Ui, Widget, WidgetText},
     epaint::{pos2, vec2, Color32, Rect, Vec2},
 };
 use material_icons::{icon_to_char, Icon};
@@ -44,8 +44,13 @@ impl<'a> Widget for FragmentEntry<'a> {
             if self.actived {
                 let rect = rect.expand(visuals.expansion);
 
-                ui.painter()
-                    .rect(rect, 0.0, visuals.weak_bg_fill, visuals.bg_stroke);
+                ui.painter().rect(
+                    rect,
+                    0.0,
+                    visuals.weak_bg_fill,
+                    visuals.bg_stroke,
+                    StrokeKind::Middle,
+                );
             }
 
             if let Some(texture) = self.texture {
@@ -60,7 +65,7 @@ impl<'a> Widget for FragmentEntry<'a> {
                     ),
                     Rect::from([pos2(0.0, 0.0), pos2(1.0, 1.0)]),
                     Color32::WHITE,
-                )
+                );
             } else {
                 let padding = 4.0;
 
@@ -75,11 +80,15 @@ impl<'a> Widget for FragmentEntry<'a> {
                     preview_rect_size.x - padding - padding,
                 );
 
-                ui.painter()
-                    .galley(rect_preview.min + Vec2::splat(padding), text);
+                ui.painter().galley(
+                    rect_preview.min + Vec2::splat(padding),
+                    text,
+                    Color32::WHITE,
+                );
             }
 
-            text.paint_with_visuals(&ui.painter_at(rect_text), rect_text.min + padding, &visuals);
+            ui.painter_at(rect_text)
+                .galley(rect_text.min + padding, text, Color32::WHITE);
 
             response
         })

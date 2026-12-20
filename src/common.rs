@@ -1,10 +1,10 @@
-use std::{collections::HashMap, fs::read};
+use std::{collections::HashMap, fs::read, sync::Arc};
 
 use anyhow::anyhow;
 use eframe::{
     egui::{
-        self, widget_text::WidgetTextGalley, Context, CursorIcon, FontData, FontDefinitions,
-        Response, TextStyle, TextureOptions, Ui, WidgetText,
+        self, Context, CursorIcon, FontData, FontDefinitions, Galley, Response, TextStyle,
+        TextureOptions, Ui, WidgetText,
     },
     epaint::{vec2, ColorImage, FontFamily, Rect, TextureHandle, Vec2},
 };
@@ -50,7 +50,7 @@ pub(crate) fn layout_text_widget(
     ui: &mut Ui,
     text: impl Into<WidgetText>,
     padding: Vec2,
-) -> (WidgetTextGalley, Vec2) {
+) -> (Arc<Galley>, Vec2) {
     let total_padding = padding + padding;
 
     let text: WidgetText = text.into();
@@ -106,11 +106,9 @@ pub(crate) fn load_fonts(ctx: &Context) {
 }
 
 pub(crate) fn setup_style(ctx: &Context) {
-    let mut style = (*ctx.style()).clone();
-
-    style.spacing.item_spacing.y = 8.0;
-
-    ctx.set_style(style);
+    ctx.all_styles_mut(|style| {
+        style.spacing.item_spacing.y = 8.0;
+    });
 }
 
 pub(crate) fn upload_image_to_texture(
@@ -120,10 +118,13 @@ pub(crate) fn upload_image_to_texture(
 ) -> TextureData {
     let texture = ctx.load_texture(
         name,
-        egui::ImageData::Color(ColorImage::from_rgba_unmultiplied(
-            [image.width as usize, image.height as usize],
-            &image.pixels,
-        )),
+        egui::ImageData::Color(
+            ColorImage::from_rgba_unmultiplied(
+                [image.width as usize, image.height as usize],
+                &image.pixels,
+            )
+            .into(),
+        ),
         TextureOptions::NEAREST,
     );
 
@@ -166,7 +167,7 @@ pub(crate) fn upload_ppd_textures(
 }
 
 fn add_font(fonts: &mut FontDefinitions, font: FontData, font_name: &str) {
-    fonts.font_data.insert(font_name.to_owned(), font);
+    fonts.font_data.insert(font_name.to_owned(), font.into());
 
     if let Some(vec) = fonts.families.get_mut(&FontFamily::Proportional) {
         vec.push(font_name.to_owned());

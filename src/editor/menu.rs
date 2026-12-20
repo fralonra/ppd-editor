@@ -1,4 +1,4 @@
-use eframe::egui::{menu, Button, Ui};
+use eframe::egui::{Button, MenuBar, Ui};
 
 use super::{actions::Action, example::Example, EditorApp};
 
@@ -8,8 +8,6 @@ impl EditorApp {
 
         if ui.button("New Doll").clicked() {
             self.actions.push_back(Action::DollCreate);
-
-            ui.close_menu();
         }
 
         ui.add_enabled_ui(doll.is_some(), |ui| {
@@ -19,8 +17,6 @@ impl EditorApp {
             {
                 self.actions
                     .push_back(Action::DollRemoveRequest(doll.unwrap().id()));
-
-                ui.close_menu();
             }
 
             ui.separator();
@@ -34,8 +30,6 @@ impl EditorApp {
             {
                 self.actions
                     .push_back(Action::DollResizeToBackground(doll.unwrap().id()));
-
-                ui.close_menu();
             }
         });
     }
@@ -45,23 +39,17 @@ impl EditorApp {
 
         if ui.button("New Fragment").clicked() {
             self.actions.push_back(Action::FragmentCreate);
-
-            ui.close_menu();
         }
 
         ui.add_enabled_ui(fragment.is_some(), |ui| {
             if ui.button("Edit Fragment").clicked() {
                 self.actions
                     .push_back(Action::FragmentEdit(fragment.unwrap().id()));
-
-                ui.close_menu();
             }
 
             if ui.button("Delete Fragment").clicked() {
                 self.actions
                     .push_back(Action::FragmentRemoveRequest(fragment.unwrap().id()));
-
-                ui.close_menu();
             }
 
             ui.separator();
@@ -69,8 +57,6 @@ impl EditorApp {
             if ui.button("Manage Associated Slots").clicked() {
                 self.actions
                     .push_back(Action::AssociatedSlotsEdit(fragment.unwrap().id()));
-
-                ui.close_menu();
             }
         });
     }
@@ -80,22 +66,16 @@ impl EditorApp {
 
         if ui.button("New Slot").clicked() {
             self.actions.push_back(Action::SlotCreate);
-
-            ui.close_menu();
         }
 
         ui.add_enabled_ui(slot.is_some(), |ui| {
             if ui.button("Edit Slot").clicked() {
                 self.actions.push_back(Action::SlotEdit(slot.unwrap().id()));
-
-                ui.close_menu();
             }
 
             if ui.button("Delete Slot").clicked() {
                 self.actions
                     .push_back(Action::SlotRemoveRequest(slot.unwrap().id()));
-
-                ui.close_menu();
             }
 
             ui.separator();
@@ -108,8 +88,6 @@ impl EditorApp {
                 .clicked()
             {
                 self.actions.push_back(Action::SlotCopy(slot.unwrap().id()));
-
-                ui.close_menu();
             }
         });
 
@@ -123,8 +101,6 @@ impl EditorApp {
         {
             self.actions
                 .push_back(Action::SlotPaste(self.actived_doll.unwrap()));
-
-            ui.close_menu();
         }
 
         ui.add_enabled_ui(slot.is_some(), |ui| {
@@ -140,14 +116,12 @@ impl EditorApp {
                     self.actived_doll.unwrap(),
                     slot.unwrap().id(),
                 ));
-
-                ui.close_menu();
             }
         });
     }
 
     pub(super) fn ui_menu_bar(&mut self, ui: &mut Ui) {
-        menu::bar(ui, |ui| {
+        MenuBar::new().ui(ui, |ui| {
             ui.menu_button("File", |ui| {
                 if ui
                     .add(
@@ -157,8 +131,6 @@ impl EditorApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::FileNew);
-
-                    ui.close_menu();
                 }
 
                 if ui
@@ -169,16 +141,12 @@ impl EditorApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::FileOpen);
-
-                    ui.close_menu();
                 }
 
                 ui.menu_button("Open Examples", |ui| {
                     if ui.button(Example::Basic.description()).clicked() {
                         self.actions
                             .push_back(Action::PpdLoadExample(Example::Basic));
-
-                        ui.close_menu();
                     }
                 });
 
@@ -201,8 +169,6 @@ impl EditorApp {
                         {
                             self.actions
                                 .push_back(Action::FileOpenPath(file.to_path_buf()));
-
-                            ui.close_menu();
                         }
                     }
 
@@ -215,8 +181,6 @@ impl EditorApp {
                     } else {
                         if ui.button("Clean Recent").clicked() {
                             self.actions.push_back(Action::RecentFilesClean);
-
-                            ui.close_menu();
                         }
                     }
                 });
@@ -232,8 +196,6 @@ impl EditorApp {
                         .clicked()
                     {
                         self.actions.push_back(Action::OpenViewer);
-
-                        ui.close_menu();
                     }
 
                     ui.separator();
@@ -247,8 +209,6 @@ impl EditorApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::FileSave);
-
-                    ui.close_menu();
                 }
 
                 if ui
@@ -259,8 +219,6 @@ impl EditorApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::FileSaveAs);
-
-                    ui.close_menu();
                 }
 
                 ui.separator();
@@ -273,8 +231,6 @@ impl EditorApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::AppQuit);
-
-                    ui.close_menu();
                 }
             });
 
@@ -288,8 +244,6 @@ impl EditorApp {
                 {
                     self.actions
                         .push_back(Action::ViewportZoomTo(self.viewport.scale * 0.5));
-
-                    ui.close_menu();
                 }
 
                 if ui
@@ -301,8 +255,6 @@ impl EditorApp {
                 {
                     self.actions
                         .push_back(Action::ViewportZoomTo(self.viewport.scale * 2.0));
-
-                    ui.close_menu();
                 }
 
                 if ui
@@ -313,8 +265,6 @@ impl EditorApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::ViewportZoomReset);
-
-                    ui.close_menu();
                 }
 
                 ui.separator();
@@ -328,8 +278,6 @@ impl EditorApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::ViewportCenter);
-
-                    ui.close_menu();
                 }
 
                 if ui
@@ -340,8 +288,6 @@ impl EditorApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::ViewportFit);
-
-                    ui.close_menu();
                 }
 
                 ui.separator();
@@ -350,8 +296,6 @@ impl EditorApp {
                     self.actions.push_back(Action::CanvasShowSlotBoundaries(
                         !self.config.canvas_show_slot_boundaries,
                     ));
-
-                    ui.close_menu();
                 }
             });
 
@@ -370,8 +314,6 @@ impl EditorApp {
             ui.menu_button("Help", |ui| {
                 if ui.button("About").clicked() {
                     self.actions.push_back(Action::WindowAboutVisible(true));
-
-                    ui.close_menu();
                 }
             });
         });

@@ -2,7 +2,8 @@ mod snap;
 
 use eframe::{
     egui::{
-        scroll_area::ScrollBarVisibility, CursorIcon, Id, PointerButton, ScrollArea, Sense, Ui,
+        scroll_area::{ScrollBarVisibility, ScrollSource},
+        CursorIcon, Id, PointerButton, ScrollArea, Sense, StrokeKind, Ui,
     },
     epaint::{pos2, vec2, Color32, Pos2, Rect, Stroke, Vec2},
 };
@@ -51,14 +52,14 @@ impl EditorApp {
     pub(super) fn ui_canvas(&mut self, ui: &mut Ui) {
         ScrollArea::both()
             .auto_shrink([false, false])
-            .enable_scrolling(false)
+            .scroll_source(ScrollSource::NONE)
             .scroll_bar_visibility(ScrollBarVisibility::AlwaysHidden)
             .show(ui, |ui| {
                 let Some(doll) = self.actived_doll.map(|id| self.ppd.get_doll(id)).flatten() else {
                     return;
                 };
 
-                let is_dark = ui.ctx().style().visuals.dark_mode;
+                let is_dark = ui.visuals().dark_mode;
 
                 let color_background = if is_dark {
                     Color32::from_gray(60)
@@ -118,14 +119,18 @@ impl EditorApp {
                                 self.viewport.scale * zoom_delta,
                             ));
                         } else {
-                            if i.scroll_delta.x != 0.0 {
-                                self.actions
-                                    .push_back(Action::ViewportMove(vec2(i.scroll_delta.x, 0.0)));
+                            if i.smooth_scroll_delta.x != 0.0 {
+                                self.actions.push_back(Action::ViewportMove(vec2(
+                                    i.smooth_scroll_delta.x,
+                                    0.0,
+                                )));
                             }
 
-                            if i.scroll_delta.y != 0.0 {
-                                self.actions
-                                    .push_back(Action::ViewportMove(vec2(0.0, i.scroll_delta.y)));
+                            if i.smooth_scroll_delta.y != 0.0 {
+                                self.actions.push_back(Action::ViewportMove(vec2(
+                                    0.0,
+                                    i.smooth_scroll_delta.y,
+                                )));
                             }
                         }
                     });
@@ -149,10 +154,15 @@ impl EditorApp {
                         doll_image_rect,
                         Rect::from([pos2(0.0, 0.0), pos2(1.0, 1.0)]),
                         Color32::WHITE,
-                    )
+                    );
                 }
 
-                painter.rect_stroke(doll_rect, 0.0, Stroke::new(1.0, Color32::from_gray(90)));
+                painter.rect_stroke(
+                    doll_rect,
+                    0.0,
+                    Stroke::new(1.0, Color32::from_gray(90)),
+                    StrokeKind::Middle,
+                );
 
                 // paint slots
                 let slots = doll.slots.clone();
@@ -186,30 +196,23 @@ impl EditorApp {
 
                         let slot_rect = Rect::from([min, max]);
 
-                        let slot_resp =
-                            ui.allocate_rect(slot_rect, Sense::drag())
-                                .context_menu(|ui| {
-                                    if is_actived_slot {
-                                        if ui.button("Edit slot").clicked() {
-                                            self.actions.push_back(Action::SlotEdit(slot_id));
+                        let slot_resp = ui.allocate_rect(slot_rect, Sense::click_and_drag());
 
-                                            ui.close_menu();
-                                        }
+                        if is_actived_slot {
+                            slot_resp.context_menu(|ui| {
+                                if ui.button("Edit slot").clicked() {
+                                    self.actions.push_back(Action::SlotEdit(slot_id));
+                                }
 
-                                        if ui.button("Delete slot").clicked() {
-                                            self.actions
-                                                .push_back(Action::SlotRemoveRequest(slot_id));
-
-                                            ui.close_menu();
-                                        }
-                                    } else {
-                                        ui.close_menu();
-                                    }
-                                });
+                                if ui.button("Delete slot").clicked() {
+                                    self.actions.push_back(Action::SlotRemoveRequest(slot_id));
+                                }
+                            });
+                        }
 
                         // paint fragment
                         if is_visible {
-                            if slot_resp.dragged_by(PointerButton::Primary) {
+                            if slot_resp.clicked() || slot_resp.dragged_by(PointerButton::Primary) {
                                 self.actived_slot = Some(slot_id);
                             }
 
@@ -266,7 +269,7 @@ impl EditorApp {
                         if is_actived_slot {
                             let actived_stroke = Stroke::new(2.0, Color32::from_gray(180));
 
-                            painter.rect_stroke(slot_rect, 0.0, actived_stroke);
+                            painter.rect_stroke(slot_rect, 0.0, actived_stroke, StrokeKind::Middle);
 
                             if !is_locked {
                                 if slot_resp.hovered() {
@@ -308,7 +311,7 @@ impl EditorApp {
                                 let is_shift_pressed = ui.input(|i| i.modifiers.shift);
 
                                 control_point(
-                                    format!(
+                                    &format!(
                                         "slot_{}_position_{}_control_tl",
                                         slot_id, position_index
                                     ),
@@ -332,7 +335,7 @@ impl EditorApp {
                                 );
 
                                 control_point(
-                                    format!(
+                                    &format!(
                                         "slot_{}_position_{}_control_t",
                                         slot_id, position_index
                                     ),
@@ -356,7 +359,7 @@ impl EditorApp {
                                 );
 
                                 control_point(
-                                    format!(
+                                    &format!(
                                         "slot_{}_position_{}_control_tr",
                                         slot_id, position_index
                                     ),
@@ -382,7 +385,7 @@ impl EditorApp {
                                 );
 
                                 control_point(
-                                    format!(
+                                    &format!(
                                         "slot_{}_position_{}_control_r",
                                         slot_id, position_index
                                     ),
@@ -406,7 +409,7 @@ impl EditorApp {
                                 );
 
                                 control_point(
-                                    format!(
+                                    &format!(
                                         "slot_{}_position_{}_control_br",
                                         slot_id, position_index
                                     ),
@@ -430,7 +433,7 @@ impl EditorApp {
                                 );
 
                                 control_point(
-                                    format!(
+                                    &format!(
                                         "slot_{}_position_{}_control_b",
                                         slot_id, position_index
                                     ),
@@ -454,7 +457,7 @@ impl EditorApp {
                                 );
 
                                 control_point(
-                                    format!(
+                                    &format!(
                                         "slot_{}_position_{}_control_bl",
                                         slot_id, position_index
                                     ),
@@ -480,7 +483,7 @@ impl EditorApp {
                                 );
 
                                 control_point(
-                                    format!(
+                                    &format!(
                                         "slot_{}_position_{}_control_l",
                                         slot_id, position_index
                                     ),
@@ -521,7 +524,7 @@ impl EditorApp {
 
                                     let anchor_resp = ui.interact(
                                         anchor_rect,
-                                        Id::new(format!("slot_{}_anchor", slot_id)),
+                                        Id::unique(format!("slot_{}_anchor", slot_id)),
                                         Sense::drag(),
                                     );
 
@@ -841,6 +844,7 @@ impl EditorApp {
                                     slot_rect,
                                     0.0,
                                     Stroke::new(1.0, Color32::from_gray(128)),
+                                    StrokeKind::Middle,
                                 );
                             }
                         }
@@ -942,7 +946,7 @@ impl EditorApp {
 }
 
 fn control_point(
-    id: impl Into<Id>,
+    id: &str,
     center_point: Pos2,
     size: Vec2,
     stroke: Stroke,
@@ -952,9 +956,10 @@ fn control_point(
 ) {
     let rect = Rect::from_center_size(center_point, size);
 
-    ui.painter_at(rect).rect_stroke(rect, 0.0, stroke);
+    ui.painter_at(rect)
+        .rect_stroke(rect, 0.0, stroke, StrokeKind::Middle);
 
-    let resp = ui.interact(rect, id.into(), Sense::drag());
+    let resp = ui.interact(rect, Id::unique(id), Sense::drag());
 
     if resp.hovered() {
         ui.ctx().set_cursor_icon(cursor_icon);

@@ -1,7 +1,8 @@
 use eframe::{
     egui::{
-        scroll_area::ScrollBarVisibility, Button, CentralPanel, ComboBox, Context, Grid,
-        PointerButton, RichText, ScrollArea, Sense, SidePanel, TopBottomPanel, Ui, Window,
+        scroll_area::{ScrollBarVisibility, ScrollSource},
+        Button, CentralPanel, ComboBox, Grid, Panel, PointerButton, RichText, ScrollArea, Sense,
+        StrokeKind, Ui, UiBuilder, Window,
     },
     emath::Align2,
     epaint::{pos2, vec2, Color32, Rect, Stroke, Vec2},
@@ -14,54 +15,50 @@ use crate::common::{determine_doll_rect, drag_move};
 use super::{actions::Action, ViewerApp};
 
 impl ViewerApp {
-    pub(super) fn ui(&mut self, ctx: &Context) {
+    pub(super) fn ui(&mut self, ui: &mut Ui) {
         if self.ppd.is_none() {
-            CentralPanel::default().show(ctx, |ui| {
+            CentralPanel::default().show(ui, |ui| {
                 self.ui_splash(ui);
             });
 
             return;
         }
 
-        TopBottomPanel::top("menu").show(ctx, |ui| {
+        Panel::top("menu").show(ui, |ui| {
             self.ui_menu_bar(ui);
         });
 
-        TopBottomPanel::top("action")
-            .exact_height(40.0)
-            .show(ctx, |ui| {
-                self.ui_action_bar(ui);
-            });
+        Panel::top("action").exact_size(40.0).show(ui, |ui| {
+            self.ui_action_bar(ui);
+        });
 
-        TopBottomPanel::bottom("status").show(ctx, |ui| {
+        Panel::bottom("status").show(ui, |ui| {
             self.ui_status_bar(ui);
         });
 
-        SidePanel::right("control")
-            .resizable(false)
-            .show(ctx, |ui| {
-                self.ui_control(ui);
-            });
+        Panel::right("control").resizable(false).show(ui, |ui| {
+            self.ui_control(ui);
+        });
 
-        CentralPanel::default().show(ctx, |ui| {
+        CentralPanel::default().show(ui, |ui| {
             self.ui_canvas(ui);
         });
 
-        self.ui_about_window(ctx);
+        self.ui_about_window(ui);
     }
 
-    fn ui_about_window(&mut self, ctx: &Context) {
+    fn ui_about_window(&mut self, ui: &Ui) {
         if !self.window_about_visible {
             return;
         }
 
         Window::new("About")
             .pivot(Align2::CENTER_CENTER)
-            .default_pos(ctx.screen_rect().center())
+            .default_pos(ui.ctx().content_rect().center())
             .collapsible(false)
             .resizable(false)
             .open(&mut self.window_about_visible)
-            .show(ctx, |ui| {
+            .show(ui, |ui| {
                 ui.vertical_centered(|ui| {
                     ui.heading("Paperdoll Viewer");
 
@@ -102,8 +99,6 @@ impl ViewerApp {
                 .clicked()
             {
                 self.actions.push_back(Action::FileOpen);
-
-                ui.close_menu();
             }
 
             if ppd.dolls().len() > 0 {
@@ -142,7 +137,7 @@ impl ViewerApp {
 
         ScrollArea::both()
             .auto_shrink([false, false])
-            .enable_scrolling(false)
+            .scroll_source(ScrollSource::NONE)
             .scroll_bar_visibility(ScrollBarVisibility::AlwaysHidden)
             .show(ui, |ui| {
                 let Some(doll) = ppd.get_doll(self.paperdoll.doll) else {
@@ -165,14 +160,18 @@ impl ViewerApp {
                         self.actions
                             .push_back(Action::ViewportZoomTo(self.viewport.scale * zoom_delta));
                     } else {
-                        if i.scroll_delta.x != 0.0 {
-                            self.actions
-                                .push_back(Action::ViewportMove(vec2(i.scroll_delta.x, 0.0)));
+                        if i.smooth_scroll_delta.x != 0.0 {
+                            self.actions.push_back(Action::ViewportMove(vec2(
+                                i.smooth_scroll_delta.x,
+                                0.0,
+                            )));
                         }
 
-                        if i.scroll_delta.y != 0.0 {
-                            self.actions
-                                .push_back(Action::ViewportMove(vec2(0.0, i.scroll_delta.y)));
+                        if i.smooth_scroll_delta.y != 0.0 {
+                            self.actions.push_back(Action::ViewportMove(vec2(
+                                0.0,
+                                i.smooth_scroll_delta.y,
+                            )));
                         }
                     }
                 });
@@ -186,7 +185,12 @@ impl ViewerApp {
 
                 let painter = ui.painter_at(ui.max_rect());
 
-                painter.rect_stroke(doll_rect, 0.0, Stroke::new(1.0, Color32::from_gray(60)));
+                painter.rect_stroke(
+                    doll_rect,
+                    0.0,
+                    Stroke::new(1.0, Color32::from_gray(60)),
+                    StrokeKind::Middle,
+                );
 
                 if let Some(texture) = &self.texture {
                     painter.image(
@@ -243,8 +247,9 @@ impl ViewerApp {
                                 vec2(100.0, ui.available_height()),
                                 Sense::hover(),
                             );
+                            let builder = UiBuilder::new().max_rect(rect);
 
-                            ui.allocate_ui_at_rect(rect, |ui| {
+                            ui.scope_builder(builder, |ui| {
                                 ui.centered_and_justified(|ui| {
                                     let desc = self.slot_index_map.get(&id).map_or(
                                         "Error: index not found",
@@ -313,73 +318,72 @@ impl ViewerApp {
     fn ui_splash(&mut self, ui: &mut Ui) {
         ui.spacing_mut().button_padding = Vec2::splat(8.0);
 
-        ui.allocate_ui_at_rect(
-            Rect::from_center_size(ui.max_rect().center(), vec2(400.0, 200.0)),
-            |ui| {
-                ui.vertical_centered(|ui| {
-                    ui.heading("Paperdoll Viewer");
+        let rect = Rect::from_center_size(ui.max_rect().center(), vec2(400.0, 200.0));
+        let builder = UiBuilder::new().max_rect(rect);
 
-                    let hash = option_env!("GIT_COMMIT_HASH").unwrap_or_default();
+        ui.scope_builder(builder, |ui| {
+            ui.vertical_centered(|ui| {
+                ui.heading("Paperdoll Viewer");
 
-                    ui.strong(format!(" v{} {}", env!("CARGO_PKG_VERSION"), hash));
+                let hash = option_env!("GIT_COMMIT_HASH").unwrap_or_default();
 
-                    if let Some(homepage) = option_env!("CARGO_PKG_HOMEPAGE") {
-                        ui.hyperlink(homepage);
-                    }
+                ui.strong(format!(" v{} {}", env!("CARGO_PKG_VERSION"), hash));
 
-                    if ui
-                        .button(RichText::new("Open From File").heading())
-                        .clicked()
-                    {
-                        self.actions.push_back(Action::FileOpen);
-                    }
+                if let Some(homepage) = option_env!("CARGO_PKG_HOMEPAGE") {
+                    ui.hyperlink(homepage);
+                }
 
-                    let recent_files = self.storage.recent_files.iter();
+                if ui
+                    .button(RichText::new("Open From File").heading())
+                    .clicked()
+                {
+                    self.actions.push_back(Action::FileOpen);
+                }
 
-                    if recent_files.len() != 0 {
-                        ui.allocate_space(vec2(1.0, 10.0));
+                let recent_files = self.storage.recent_files.iter();
 
-                        ui.group(|ui| {
-                            ui.set_width(ui.available_width());
+                if recent_files.len() != 0 {
+                    ui.allocate_space(vec2(1.0, 10.0));
 
-                            ui.heading("Recently opened projects");
+                    ui.group(|ui| {
+                        ui.set_width(ui.available_width());
 
-                            Grid::new("recent").num_columns(2).show(ui, |ui| {
-                                for file in recent_files {
-                                    let file_name = file
-                                        .file_name()
-                                        .unwrap_or_default()
-                                        .to_string_lossy()
-                                        .to_string();
+                        ui.heading("Recently opened projects");
 
-                                    if ui.add(Button::new(file_name).frame(false)).double_clicked()
-                                    {
-                                        self.actions
-                                            .push_back(Action::FileOpenPath(file.to_path_buf()));
-                                    }
+                        Grid::new("recent").num_columns(2).show(ui, |ui| {
+                            for file in recent_files {
+                                let file_name = file
+                                    .file_name()
+                                    .unwrap_or_default()
+                                    .to_string_lossy()
+                                    .to_string();
 
-                                    if ui
-                                        .add(
-                                            Button::new(
-                                                RichText::new(file.to_string_lossy().to_string())
-                                                    .color(Color32::from_gray(90)),
-                                            )
-                                            .frame(false),
-                                        )
-                                        .double_clicked()
-                                    {
-                                        self.actions
-                                            .push_back(Action::FileOpenPath(file.to_path_buf()));
-                                    }
-
-                                    ui.end_row();
+                                if ui.add(Button::new(file_name).frame(false)).double_clicked() {
+                                    self.actions
+                                        .push_back(Action::FileOpenPath(file.to_path_buf()));
                                 }
-                            });
+
+                                if ui
+                                    .add(
+                                        Button::new(
+                                            RichText::new(file.to_string_lossy().to_string())
+                                                .color(Color32::from_gray(90)),
+                                        )
+                                        .frame(false),
+                                    )
+                                    .double_clicked()
+                                {
+                                    self.actions
+                                        .push_back(Action::FileOpenPath(file.to_path_buf()));
+                                }
+
+                                ui.end_row();
+                            }
                         });
-                    }
-                });
-            },
-        );
+                    });
+                }
+            });
+        });
     }
 
     fn ui_status_bar(&mut self, ui: &mut Ui) {

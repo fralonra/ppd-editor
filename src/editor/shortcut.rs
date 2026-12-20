@@ -42,7 +42,7 @@ impl Default for Shortcut {
             viewport_move_left: KeyboardShortcut::new(Modifiers::NONE, Key::ArrowLeft),
             viewport_move_right: KeyboardShortcut::new(Modifiers::NONE, Key::ArrowRight),
             viewport_move_up: KeyboardShortcut::new(Modifiers::NONE, Key::ArrowUp),
-            zoom_in: KeyboardShortcut::new(Modifiers::NONE, Key::PlusEquals),
+            zoom_in: KeyboardShortcut::new(Modifiers::NONE, Key::Plus),
             zoom_out: KeyboardShortcut::new(Modifiers::NONE, Key::Minus),
             zoom_reset: KeyboardShortcut::new(Modifiers::CTRL, Key::Num0),
         }

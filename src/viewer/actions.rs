@@ -4,7 +4,11 @@ use std::{
 };
 
 use anyhow::{anyhow, Result};
-use eframe::{egui::Context, epaint::Vec2, Frame};
+use eframe::{
+    egui::{Context, ViewportCommand},
+    epaint::Vec2,
+    Frame,
+};
 use paperdoll_tar::paperdoll::PaperdollFactory;
 
 use crate::{
@@ -38,13 +42,13 @@ impl ViewerApp {
     pub(super) fn handle_actions(&mut self, ctx: &Context, frame: &mut Frame) -> Result<()> {
         while let Some(action) = self.actions.pop_front() {
             match action {
-                Action::AppQuit => frame.close(),
+                Action::AppQuit => ctx.send_viewport_cmd(ViewportCommand::Close),
                 Action::AppTitleChanged(title) => {
                     let title = title
                         .map(|path| format!("{} - {}", APP_TITLE, path))
                         .unwrap_or(APP_TITLE.to_owned());
 
-                    frame.set_window_title(&title)
+                    ctx.send_viewport_cmd(ViewportCommand::Title(title));
                 }
                 Action::DollChanged => {
                     self.actions.push_back(Action::TextureUpdate);

@@ -5,7 +5,7 @@ use std::{
 
 use anyhow::{anyhow, bail, Result};
 use eframe::{
-    egui::Context,
+    egui::{Context, ViewportCommand},
     epaint::{Pos2, Vec2},
     Frame,
 };
@@ -106,7 +106,7 @@ impl EditorApp {
     pub(super) fn handle_actions(&mut self, ctx: &Context, frame: &mut Frame) -> Result<()> {
         while let Some(action) = self.actions.pop_front() {
             match action {
-                Action::AppQuit => frame.close(),
+                Action::AppQuit => ctx.send_viewport_cmd(ViewportCommand::Close),
                 Action::AppTitleChanged(title) => {
                     let title = format!(
                         "{} - {}",
@@ -114,7 +114,7 @@ impl EditorApp {
                         title.unwrap_or("Unsaved Project".to_owned())
                     );
 
-                    frame.set_window_title(&title)
+                    ctx.send_viewport_cmd(ViewportCommand::Title(title));
                 }
                 Action::AssociatedSlotsCancel(_id) => {
                     self.associated_slots.clear();

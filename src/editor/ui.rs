@@ -2,8 +2,8 @@ use std::ops::RangeInclusive;
 
 use eframe::{
     egui::{
-        Button, CentralPanel, Context, DragValue, Frame, Grid, Layout, ScrollArea, Sense,
-        SidePanel, TextEdit, TopBottomPanel, Ui, Window,
+        Button, CentralPanel, DragValue, Frame, Grid, Id, Layout, Panel, ScrollArea, Sense,
+        StrokeKind, TextEdit, Ui, UiBuilder, Window,
     },
     emath::{Align, Align2},
     epaint::{vec2, Color32, Vec2},
@@ -24,16 +24,16 @@ use super::{
 };
 
 impl EditorApp {
-    pub(super) fn ui(&mut self, ctx: &Context) {
-        TopBottomPanel::top("menu").show(ctx, |ui| {
+    pub(super) fn ui(&mut self, ui: &mut Ui) {
+        Panel::top("menu").show(ui, |ui| {
             self.ui_menu_bar(ui);
         });
 
-        TopBottomPanel::bottom("status").show(ctx, |ui| {
+        Panel::bottom("status").show(ui, |ui| {
             self.ui_status_bar(ui);
         });
 
-        SidePanel::left("left").min_width(240.0).show(ctx, |ui| {
+        Panel::left("left").min_size(240.0).show(ui, |ui| {
             ScrollArea::vertical()
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
@@ -41,7 +41,7 @@ impl EditorApp {
                 });
         });
 
-        SidePanel::right("right").min_width(300.0).show(ctx, |ui| {
+        Panel::right("right").min_size(255.0).show(ui, |ui| {
             ScrollArea::vertical()
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
@@ -49,36 +49,36 @@ impl EditorApp {
                 });
         });
 
-        CentralPanel::default().show(ctx, |ui| {
+        CentralPanel::default().show(ui, |ui| {
             self.ui_canvas(ui);
         });
 
-        self.ui_doll_window(ctx);
+        self.ui_doll_window(ui);
 
-        self.ui_slot_window(ctx);
+        self.ui_slot_window(ui);
 
-        self.ui_fragment_window(ctx);
+        self.ui_fragment_window(ui);
 
-        self.ui_associated_slots_window(ctx);
+        self.ui_associated_slots_window(ui);
 
-        self.ui_about_window(ctx);
+        self.ui_about_window(ui);
 
-        self.ui_dialog(ctx);
+        self.ui_dialog(ui);
     }
 
-    fn ui_about_window(&mut self, ctx: &Context) {
+    fn ui_about_window(&mut self, ui: &Ui) {
         if !self.window_about_visible {
             return;
         }
 
-        Modal::new("about_window").show(ctx, |ctx| {
+        Modal::new(Id::unique("about_window")).show(ui, |ctx| {
             Window::new("About")
                 .pivot(Align2::CENTER_CENTER)
-                .default_pos(ctx.screen_rect().center())
+                .default_pos(ctx.content_rect().center())
                 .collapsible(false)
                 .resizable(false)
                 .open(&mut self.window_about_visible)
-                .show(ctx, |ui| {
+                .show(ui, |ui| {
                     ui.vertical_centered(|ui| {
                         ui.heading("Paperdoll Editor");
 
@@ -96,18 +96,18 @@ impl EditorApp {
         });
     }
 
-    fn ui_associated_slots_window(&mut self, ctx: &Context) {
+    fn ui_associated_slots_window(&mut self, ui: &mut Ui) {
         if !self.window_associated_slots_visible {
             return;
         }
 
-        Modal::new("slots_window").show(ctx, |ctx| {
+        Modal::new(Id::unique("slots_window")).show(ui, |ctx| {
             Window::new("Manage Associated Slots")
                 .pivot(Align2::CENTER_CENTER)
-                .default_pos(ctx.screen_rect().center())
+                .default_pos(ctx.content_rect().center())
                 .resizable(false)
                 .open(&mut self.window_associated_slots_visible)
-                .show(ctx, |ui| {
+                .show(ui, |ui| {
                     ui.label("Use this fragment in highlighted slots. Click to toggle.");
 
                     ui.horizontal(|ui| {
@@ -185,12 +185,12 @@ impl EditorApp {
         });
     }
 
-    fn ui_dialog(&mut self, ctx: &Context) {
+    fn ui_dialog(&mut self, ui: &mut Ui) {
         if !self.dialog_visible {
             return;
         }
 
-        let inner_resp = Modal::new("doll_window").show(ctx, |ctx| {
+        let inner_resp = Modal::new(Id::unique("doll_window")).show(ui, |_ctx| {
             let mut dialog = Dialog::new("dialog", &self.dialog_option.text)
                 .open(&mut self.dialog_visible)
                 .primary_text(&self.dialog_option.primary_text);
@@ -203,7 +203,7 @@ impl EditorApp {
                 dialog = dialog.tertiary_text(text);
             }
 
-            dialog.show(ctx)
+            dialog.show(ui)
         });
 
         if let Some(inner_resp) = inner_resp {
@@ -257,7 +257,7 @@ impl EditorApp {
                         if ui
                             .add(
                                 DragValue::new(&mut doll.width)
-                                    .clamp_range(RangeInclusive::new(1, u32::MAX))
+                                    .range(RangeInclusive::new(1, u32::MAX))
                                     .speed(1),
                             )
                             .has_focus()
@@ -269,7 +269,7 @@ impl EditorApp {
                         if ui
                             .add(
                                 DragValue::new(&mut doll.height)
-                                    .clamp_range(RangeInclusive::new(1, u32::MAX))
+                                    .range(RangeInclusive::new(1, u32::MAX))
                                     .speed(1),
                             )
                             .has_focus()
@@ -456,9 +456,6 @@ impl EditorApp {
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         ui.with_layout(Layout::top_down_justified(Align::LEFT), |ui| {
-                            ui.spacing_mut().item_spacing.y = 0.0;
-                            ui.spacing_mut().button_padding.y = 4.0;
-
                             for slot_id in slots {
                                 if let Some(slot) = self.ppd.get_slot(slot_id) {
                                     let is_actived = self
@@ -466,8 +463,6 @@ impl EditorApp {
                                         .map_or(false, |actived_slot| actived_slot == slot_id);
 
                                     ui.horizontal(|ui| {
-                                        ui.spacing_mut().item_spacing.x = 0.0;
-
                                         let is_align_basis =
                                             self.align_basis_slots.contains(&slot_id);
                                         let is_locked = self.locked_slots.contains(&slot_id);
@@ -570,11 +565,11 @@ impl EditorApp {
                                 }
                             }
 
-                            if ui
-                                .allocate_response(ui.available_size(), Sense::click())
-                                .context_menu(|ui| self.menu_slot(ui, self.actived_slot))
-                                .clicked()
-                            {
+                            let spacer_resp =
+                                ui.allocate_response(ui.available_size(), Sense::click());
+                            spacer_resp.context_menu(|ui| self.menu_slot(ui, self.actived_slot));
+
+                            if spacer_resp.clicked() {
                                 self.actived_slot = None;
                             }
                         });
@@ -583,7 +578,7 @@ impl EditorApp {
         }
     }
 
-    fn ui_doll_window(&mut self, ctx: &Context) {
+    fn ui_doll_window(&mut self, ui: &mut Ui) {
         if !self.window_doll_visible {
             return;
         }
@@ -596,13 +591,13 @@ impl EditorApp {
 
         let title = id.map_or("Create New Doll".to_owned(), |id| format!("Doll - {}", id));
 
-        Modal::new("doll_window").show(ctx, |ctx| {
+        Modal::new(Id::unique("doll_window")).show(ui, |ctx| {
             Window::new(title)
                 .pivot(Align2::CENTER_CENTER)
-                .default_pos(ctx.screen_rect().center())
+                .default_pos(ctx.content_rect().center())
                 .resizable(false)
                 .open(&mut self.window_doll_visible)
-                .show(ctx, |ui| {
+                .show(ui, |ui| {
                     ui.heading("Doll");
 
                     Grid::new("doll")
@@ -623,7 +618,7 @@ impl EditorApp {
                                 if ui
                                     .add(
                                         DragValue::new(&mut adapter_doll.width)
-                                            .clamp_range(RangeInclusive::new(1, u32::MAX))
+                                            .range(RangeInclusive::new(1, u32::MAX))
                                             .speed(1),
                                     )
                                     .has_focus()
@@ -635,7 +630,7 @@ impl EditorApp {
                                 if ui
                                     .add(
                                         DragValue::new(&mut adapter_doll.height)
-                                            .clamp_range(RangeInclusive::new(1, u32::MAX))
+                                            .range(RangeInclusive::new(1, u32::MAX))
                                             .speed(1),
                                     )
                                     .has_focus()
@@ -716,7 +711,12 @@ impl EditorApp {
                             }
                         });
 
-                    ui.add_visible_ui(self.window_doll_error.is_some(), |ui| {
+                    let mut builder = UiBuilder::new();
+                    if self.window_doll_error.is_some() {
+                        builder = builder.invisible();
+                    }
+
+                    ui.scope_builder(builder, |ui| {
                         ui.colored_label(
                             Color32::LIGHT_RED,
                             self.window_doll_error
@@ -820,7 +820,7 @@ impl EditorApp {
         });
     }
 
-    fn ui_fragment_window(&mut self, ctx: &Context) {
+    fn ui_fragment_window(&mut self, ui: &mut Ui) {
         if !self.window_fragment_visible {
             return;
         }
@@ -835,13 +835,13 @@ impl EditorApp {
             format!("Fragment - {}", id)
         });
 
-        Modal::new("fragment_window").show(ctx, |ctx| {
+        Modal::new(Id::unique("fragment_window")).show(ui, |ctx| {
             Window::new(title)
                 .pivot(Align2::CENTER_CENTER)
-                .default_pos(ctx.screen_rect().center())
+                .default_pos(ctx.content_rect().center())
                 .resizable(false)
                 .open(&mut self.window_fragment_visible)
-                .show(ctx, |ui| {
+                .show(ui, |ui| {
                     let is_create_mode = id.is_none();
 
                     ui.heading("Fragment");
@@ -941,7 +941,12 @@ impl EditorApp {
                             });
                         });
 
-                    ui.add_visible_ui(self.window_fragment_error.is_some(), |ui| {
+                    let mut builder = UiBuilder::new();
+                    if self.window_fragment_error.is_some() {
+                        builder = builder.invisible();
+                    }
+
+                    ui.scope_builder(builder, |ui| {
                         ui.colored_label(
                             Color32::LIGHT_RED,
                             self.window_fragment_error
@@ -1154,13 +1159,12 @@ impl EditorApp {
                             }
                         });
 
-                        if ui
-                            .allocate_response(ui.available_size(), Sense::click())
-                            .context_menu(|ui| {
-                                self.menu_fragment(ui, self.actived_fragment);
-                            })
-                            .clicked()
-                        {
+                        let spacer_resp = ui.allocate_response(ui.available_size(), Sense::click());
+                        spacer_resp.context_menu(|ui| {
+                            self.menu_fragment(ui, self.actived_fragment);
+                        });
+
+                        if spacer_resp.clicked() {
                             self.actived_fragment = None;
                         }
                     });
@@ -1168,7 +1172,7 @@ impl EditorApp {
         });
     }
 
-    fn ui_slot_window(&mut self, ctx: &Context) {
+    fn ui_slot_window(&mut self, ui: &mut Ui) {
         if !self.window_slot_visible {
             return;
         }
@@ -1181,13 +1185,13 @@ impl EditorApp {
 
         let title = id.map_or("Create New Slot".to_owned(), |id| format!("Slot - {}", id));
 
-        Modal::new("slot_window").show(ctx, |ctx| {
+        Modal::new(Id::unique("slot_window")).show(ui, |ctx| {
             Window::new(title)
                 .pivot(Align2::CENTER_CENTER)
-                .default_pos(ctx.screen_rect().center())
+                .default_pos(ctx.content_rect().center())
                 .resizable(false)
                 .open(&mut self.window_slot_visible)
-                .show(ctx, |ui| {
+                .show(ui, |ui| {
                     ui.heading("Slot");
 
                     ui.horizontal(|ui| {
@@ -1306,7 +1310,7 @@ impl EditorApp {
 
                                         let resp = ui.add(
                                             DragValue::new(slot_data.4)
-                                                .clamp_range(RangeInclusive::new(1, u32::MAX))
+                                                .range(RangeInclusive::new(1, u32::MAX))
                                                 .speed(1),
                                         );
 
@@ -1329,7 +1333,7 @@ impl EditorApp {
 
                                         let resp = ui.add(
                                             DragValue::new(slot_data.5)
-                                                .clamp_range(RangeInclusive::new(1, u32::MAX))
+                                                .range(RangeInclusive::new(1, u32::MAX))
                                                 .speed(1),
                                         );
 
@@ -1347,8 +1351,6 @@ impl EditorApp {
                                             adapter_slot.aspect_ratio =
                                                 *slot_data.4 as f32 / *slot_data.5 as f32;
                                         }
-
-                                        ui.spacing_mut().item_spacing.x = 0.0;
 
                                         if ui
                                             .add(
@@ -1506,7 +1508,7 @@ impl EditorApp {
                                         ui.set_height(ui.available_height());
 
                                         ScrollArea::both()
-                                            .id_source("left")
+                                            .id_salt("left")
                                             .auto_shrink([false, false])
                                             .max_width(frame_width)
                                             .show(ui, |ui| {
@@ -1670,7 +1672,7 @@ impl EditorApp {
 
                                     ui.group(|ui| {
                                         ScrollArea::vertical()
-                                            .id_source("right")
+                                            .id_salt("right")
                                             .auto_shrink([false, false])
                                             .max_width(frame_width)
                                             .show(ui, |ui| {
@@ -1763,7 +1765,12 @@ impl EditorApp {
                         });
                     });
 
-                    ui.add_visible_ui(self.window_slot_error.is_some(), |ui| {
+                    let mut builder = UiBuilder::new();
+                    if self.window_slot_error.is_some() {
+                        builder = builder.invisible();
+                    }
+
+                    ui.scope_builder(builder, |ui| {
                         ui.colored_label(
                             Color32::LIGHT_RED,
                             self.window_slot_error
@@ -1823,6 +1830,7 @@ impl EditorApp {
                                             0.0,
                                             visuals.weak_bg_fill,
                                             visuals.bg_stroke,
+                                            StrokeKind::Middle,
                                         );
                                     }
 
@@ -1834,7 +1842,10 @@ impl EditorApp {
                                         }
                                     }
 
-                                    ui.allocate_ui_at_rect(rect.shrink2(vec2(4.0, 0.0)), |ui| {
+                                    let rect = rect.shrink2(vec2(4.0, 0.0));
+                                    let builder = UiBuilder::new().max_rect(rect);
+
+                                    ui.scope_builder(builder, |ui| {
                                         ui.horizontal_centered(|ui| {
                                             ui.monospace("x");
                                             if ui
@@ -1866,16 +1877,16 @@ impl EditorApp {
 
     fn ui_status_bar(&mut self, ui: &mut Ui) {
         ui.horizontal(|ui| {
-            ui.add_visible_ui(self.cursor_position.is_some(), |ui| {
-                ui.set_width(100.0);
+            ui.scope(|ui| {
+                ui.set_width(75.0);
 
                 if let Some(position) = self.cursor_position {
                     ui.label(format!("{:.1},{:.1}", position.x, position.y));
                 }
             });
 
-            ui.add_visible_ui(true, |ui| {
-                ui.set_width(80.0);
+            ui.scope(|ui| {
+                ui.set_width(35.0);
 
                 ui.label(format!("{}%", self.viewport.scale * 100.0));
             });

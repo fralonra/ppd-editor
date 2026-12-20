@@ -7,7 +7,10 @@ mod ui;
 
 use std::collections::{HashMap, VecDeque};
 
-use eframe::{egui::Context, App, CreationContext, Frame};
+use eframe::{
+    egui::{Context, Ui},
+    App, CreationContext, Frame,
+};
 use paperdoll_tar::paperdoll::{Paperdoll, PaperdollFactory};
 use which::which;
 
@@ -42,9 +45,10 @@ struct ViewerApp {
 }
 
 impl App for ViewerApp {
-    fn update(&mut self, ctx: &Context, frame: &mut Frame) {
-        self.ui(ctx);
+    fn ui(&mut self, ui: &mut Ui, frame: &mut Frame) {
+        self.ui(ui);
 
+        let ctx = ui.ctx();
         self.handle_shortcut(ctx);
 
         if let Err(err) = self.handle_actions(ctx, frame) {

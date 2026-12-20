@@ -1,5 +1,5 @@
 use eframe::{
-    egui::{Response, Sense, Ui, Widget, WidgetText},
+    egui::{Color32, Response, Sense, StrokeKind, Ui, Widget, WidgetText},
     epaint::vec2,
 };
 use paperdoll_tar::paperdoll::Slot;
@@ -33,11 +33,17 @@ impl<'a> Widget for SlotEntry<'a> {
         if self.actived {
             let rect = rect.expand(visuals.expansion);
 
-            ui.painter()
-                .rect(rect, 0.0, visuals.weak_bg_fill, visuals.bg_stroke);
+            ui.painter().rect(
+                rect,
+                0.0,
+                visuals.weak_bg_fill,
+                visuals.bg_stroke,
+                StrokeKind::Middle,
+            );
         }
 
-        text.paint_with_visuals(&ui.painter_at(rect), rect.min + padding, &visuals);
+        ui.painter_at(rect)
+            .galley(rect.min + padding, text, Color32::WHITE);
 
         response
     }

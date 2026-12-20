@@ -1,6 +1,6 @@
 use eframe::{
-    egui::{DragValue, Id, Response, Sense, Ui, Widget},
-    epaint::{vec2, Color32, Pos2, Rect, Rounding, Stroke, Vec2},
+    egui::{DragValue, Id, Response, Sense, StrokeKind, Ui, Widget},
+    epaint::{vec2, Color32, CornerRadius, Pos2, Rect, Stroke, Vec2},
 };
 
 pub struct PivotSelect<'a> {
@@ -29,7 +29,7 @@ impl<'a> Widget for PivotSelect<'a> {
 
             let stroke = Stroke::new(1.0, Color32::from_gray(60));
 
-            painter.rect_stroke(rect, 0.0, stroke);
+            painter.rect_stroke(rect, 0.0, stroke, StrokeKind::Inside);
 
             let button_size = Vec2::splat(20.0);
 
@@ -175,10 +175,10 @@ impl<'a> PivotSelect<'a> {
 }
 
 fn pivot_control(
-    id: impl Into<Id>,
+    id: &str,
     center_point: Pos2,
     size: Vec2,
-    rounding: impl Into<Rounding>,
+    rounding: impl Into<CornerRadius>,
     stroke: Stroke,
     ui: &mut Ui,
     mut on_click: impl FnMut(),
@@ -187,9 +187,10 @@ fn pivot_control(
 
     let rounding = rounding.into();
 
-    ui.painter_at(rect).rect_stroke(rect, rounding, stroke);
+    ui.painter_at(rect)
+        .rect_stroke(rect, rounding, stroke, StrokeKind::Inside);
 
-    let resp = ui.interact(rect, id.into(), Sense::drag());
+    let resp = ui.interact(rect, Id::unique(id), Sense::click());
 
     if resp.hovered() {
         ui.painter_at(rect)

@@ -68,7 +68,7 @@ impl<'a> Dialog<'a> {
 
         let inner_resp = Window::new(self.id)
             .pivot(Align2::CENTER_CENTER)
-            .default_pos(ctx.screen_rect().center())
+            .default_pos(ctx.content_rect().center())
             .resizable(false)
             .title_bar(false)
             .show(ctx, |ui| {

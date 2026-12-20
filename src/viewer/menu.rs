@@ -1,10 +1,10 @@
-use eframe::egui::{menu, Button, Ui};
+use eframe::egui::{Button, MenuBar, Ui};
 
 use super::{actions::Action, ViewerApp};
 
 impl ViewerApp {
     pub(super) fn ui_menu_bar(&mut self, ui: &mut Ui) {
-        menu::bar(ui, |ui| {
+        MenuBar::new().ui(ui, |ui| {
             ui.menu_button("File", |ui| {
                 if ui
                     .add(
@@ -14,8 +14,6 @@ impl ViewerApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::FileOpen);
-
-                    ui.close_menu();
                 }
 
                 ui.menu_button("Open Recent", |ui| {
@@ -37,8 +35,6 @@ impl ViewerApp {
                         {
                             self.actions
                                 .push_back(Action::FileOpenPath(file.to_path_buf()));
-
-                            ui.close_menu();
                         }
                     }
 
@@ -51,8 +47,6 @@ impl ViewerApp {
                     } else {
                         if ui.button("Clean Recent").clicked() {
                             self.actions.push_back(Action::RecentFilesClean);
-
-                            ui.close_menu();
                         }
                     }
                 });
@@ -62,8 +56,6 @@ impl ViewerApp {
                 if self.has_editor_installed {
                     if ui.button("Open in Editor").clicked() {
                         self.actions.push_back(Action::OpenEditor);
-
-                        ui.close_menu();
                     }
 
                     ui.separator();
@@ -71,8 +63,6 @@ impl ViewerApp {
 
                 if ui.button("Export").clicked() {
                     self.actions.push_back(Action::Export);
-
-                    ui.close_menu();
                 }
 
                 ui.separator();
@@ -85,8 +75,6 @@ impl ViewerApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::AppQuit);
-
-                    ui.close_menu();
                 }
             });
 
@@ -100,8 +88,6 @@ impl ViewerApp {
                 {
                     self.actions
                         .push_back(Action::ViewportZoomTo(self.viewport.scale * 0.5));
-
-                    ui.close_menu();
                 }
 
                 if ui
@@ -113,8 +99,6 @@ impl ViewerApp {
                 {
                     self.actions
                         .push_back(Action::ViewportZoomTo(self.viewport.scale * 2.0));
-
-                    ui.close_menu();
                 }
 
                 if ui
@@ -125,8 +109,6 @@ impl ViewerApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::ViewportZoomReset);
-
-                    ui.close_menu();
                 }
 
                 ui.separator();
@@ -140,8 +122,6 @@ impl ViewerApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::ViewportCenter);
-
-                    ui.close_menu();
                 }
 
                 if ui
@@ -152,16 +132,12 @@ impl ViewerApp {
                     .clicked()
                 {
                     self.actions.push_back(Action::ViewportFit);
-
-                    ui.close_menu();
                 }
             });
 
             ui.menu_button("Help", |ui| {
                 if ui.button("About").clicked() {
                     self.actions.push_back(Action::WindowAboutVisible(true));
-
-                    ui.close_menu();
                 }
             });
         });

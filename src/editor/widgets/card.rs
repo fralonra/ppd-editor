@@ -1,5 +1,5 @@
 use eframe::{
-    egui::{Response, Sense, TextStyle, Ui, Widget},
+    egui::{Response, Sense, StrokeKind, TextStyle, Ui, Widget},
     epaint::{pos2, Color32, Rect, Stroke, Vec2},
 };
 
@@ -42,6 +42,7 @@ impl<'a> Widget for Card<'a> {
                     rect,
                     self.rounding,
                     Stroke::new(self.rounding.min(self.size * 0.5), ui.visuals().window_fill),
+                    StrokeKind::Middle,
                 );
             }
             None => {
@@ -64,12 +65,14 @@ impl<'a> Widget for Card<'a> {
             rect.size().x - padding - padding,
         );
 
-        ui.painter().galley(rect.min + Vec2::splat(padding), text);
+        ui.painter()
+            .galley(rect.min + Vec2::splat(padding), text, Color32::WHITE);
 
         ui.painter().rect_stroke(
             rect,
             self.rounding,
             Stroke::new(1.0, Color32::from_gray(128)),
+            StrokeKind::Outside,
         );
 
         if self.highlighted {
@@ -77,6 +80,7 @@ impl<'a> Widget for Card<'a> {
                 rect,
                 self.rounding,
                 Stroke::new(4.0, ui.visuals().selection.bg_fill),
+                StrokeKind::Middle,
             );
         }
 
