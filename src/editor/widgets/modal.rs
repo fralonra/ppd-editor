@@ -23,25 +23,25 @@ impl<'a> Modal<'a> {
         }
     }
 
-    pub fn area(mut self, area: Rect) -> Self {
-        self.area = Some(area);
-        self
-    }
+    // pub fn area(mut self, area: Rect) -> Self {
+    //     self.area = Some(area);
+    //     self
+    // }
 
-    pub fn modal_color(mut self, modal_color: Color32) -> Self {
-        self.modal_color = modal_color;
-        self
-    }
+    // pub fn modal_color(mut self, modal_color: Color32) -> Self {
+    //     self.modal_color = modal_color;
+    //     self
+    // }
 
-    pub fn open(mut self, open: &'a mut bool) -> Self {
-        self.open = Some(open);
-        self
-    }
+    // pub fn open(mut self, open: &'a mut bool) -> Self {
+    //     self.open = Some(open);
+    //     self
+    // }
 
-    pub fn position(mut self, position: impl Into<Pos2>) -> Self {
-        self.position = position.into();
-        self
-    }
+    // pub fn position(mut self, position: impl Into<Pos2>) -> Self {
+    //     self.position = position.into();
+    //     self
+    // }
 
     pub fn show<R>(
         self,
@@ -67,9 +67,7 @@ impl<'a> Modal<'a> {
                 ui.painter_at(resp.rect)
                     .rect_filled(area, 0.0, self.modal_color);
 
-                let inner_resp = add_contents(ctx);
-
-                inner_resp
+                add_contents(ctx)
             });
 
         inner_resp.inner

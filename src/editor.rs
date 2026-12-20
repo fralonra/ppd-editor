@@ -16,7 +16,6 @@ use eframe::{
     App, CreationContext, Frame,
 };
 use paperdoll_tar::paperdoll::{PaperdollFactory, Point};
-use which::which;
 
 use crate::{
     adapter::{DollAdapter, FragmentAdapter, SlotAdapter, DOLL_DEFAULT_SIZE},
@@ -28,9 +27,9 @@ use self::{
     actions::Action, canvas::CanvasState, config::Config, shortcut::Shortcut, storage::Storage,
 };
 
-pub const APP_CMD: &'static str = "ppd-editor";
-pub const APP_ID: &'static str = "io.github.fralonra.PpdEditor";
-pub const APP_TITLE: &'static str = "Paperdoll Editor";
+pub const APP_CMD: &str = "ppd-editor";
+pub const APP_ID: &str = "io.github.fralonra.PpdEditor";
+pub const APP_TITLE: &str = "Paperdoll Editor";
 
 struct DialogOption {
     pub text: String,
@@ -75,25 +74,25 @@ impl DialogOption {
         self
     }
 
-    fn secondary_action(mut self, secondary_action: Action) -> Self {
-        self.secondary_action = Some(secondary_action);
-        self
-    }
+    // fn secondary_action(mut self, secondary_action: Action) -> Self {
+    //     self.secondary_action = Some(secondary_action);
+    //     self
+    // }
 
     fn secondary_text(mut self, secondary_text: impl Into<String>) -> Self {
         self.secondary_text = Some(secondary_text.into());
         self
     }
 
-    fn tertiary_action(mut self, tertiary_action: Action) -> Self {
-        self.tertiary_action = Some(tertiary_action);
-        self
-    }
+    // fn tertiary_action(mut self, tertiary_action: Action) -> Self {
+    //     self.tertiary_action = Some(tertiary_action);
+    //     self
+    // }
 
-    fn tertiary_text(mut self, tertiary_text: impl Into<String>) -> Self {
-        self.tertiary_text = Some(tertiary_text.into());
-        self
-    }
+    // fn tertiary_text(mut self, tertiary_text: impl Into<String>) -> Self {
+    //     self.tertiary_text = Some(tertiary_text.into());
+    //     self
+    // }
 
     fn text(mut self, text: impl Into<String>) -> Self {
         self.text = text.into();
@@ -218,7 +217,7 @@ impl EditorApp {
         }
 
         #[cfg(not(feature = "flatpak"))]
-        let has_viewer_installed = which(crate::viewer::APP_CMD).is_ok();
+        let has_viewer_installed = which::which(crate::viewer::APP_CMD).is_ok();
         #[cfg(feature = "flatpak")]
         let has_viewer_installed = true;
 

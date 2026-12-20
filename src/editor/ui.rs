@@ -86,7 +86,7 @@ impl EditorApp {
 
                         ui.strong(format!(" v{} {}", env!("CARGO_PKG_VERSION"), hash));
 
-                        if let Some(homepage) = option_env!("CARGO_PKG_HOMEPAGE") {
+                        if let Some(homepage) = option_env!("CARGO_PKG_REPOSITORY") {
                             ui.hyperlink(homepage);
                         }
                     });
@@ -231,10 +231,7 @@ impl EditorApp {
     }
 
     fn ui_doll(&mut self, ui: &mut Ui) {
-        let doll = self
-            .actived_doll
-            .map(|id| self.ppd.get_doll_mut(id))
-            .flatten();
+        let doll = self.actived_doll.and_then(|id| self.ppd.get_doll_mut(id));
 
         if let Some(doll) = doll {
             let doll_id = doll.id();
@@ -383,11 +380,11 @@ impl EditorApp {
 
                     if ui
                         .add_enabled(
-                            self.actived_slot.map_or(false, |slot_id| {
+                            self.actived_slot.is_some_and(|slot_id| {
                                 doll.slots
                                     .iter()
                                     .position(|id| *id == slot_id)
-                                    .map_or(false, |i| i > 0)
+                                    .is_some_and(|i| i > 0)
                             }),
                             Button::new(icon_to_char(Icon::ExpandLess).to_string()),
                         )
@@ -416,11 +413,11 @@ impl EditorApp {
 
                     if ui
                         .add_enabled(
-                            self.actived_slot.map_or(false, |slot_id| {
+                            self.actived_slot.is_some_and(|slot_id| {
                                 doll.slots
                                     .iter()
                                     .position(|id| *id == slot_id)
-                                    .map_or(false, |i| i < doll.slots.len() - 1)
+                                    .is_some_and(|i| i < doll.slots.len() - 1)
                             }),
                             Button::new(icon_to_char(Icon::ExpandMore).to_string()),
                         )
@@ -458,9 +455,7 @@ impl EditorApp {
                         ui.with_layout(Layout::top_down_justified(Align::LEFT), |ui| {
                             for slot_id in slots {
                                 if let Some(slot) = self.ppd.get_slot(slot_id) {
-                                    let is_actived = self
-                                        .actived_slot
-                                        .map_or(false, |actived_slot| actived_slot == slot_id);
+                                    let is_actived = self.actived_slot == Some(slot_id);
 
                                     ui.horizontal(|ui| {
                                         let is_align_basis =
@@ -719,10 +714,7 @@ impl EditorApp {
                     ui.scope_builder(builder, |ui| {
                         ui.colored_label(
                             Color32::LIGHT_RED,
-                            self.window_doll_error
-                                .as_ref()
-                                .map(|err| err.as_str())
-                                .unwrap_or_default(),
+                            self.window_doll_error.as_deref().unwrap_or_default(),
                         );
                     });
 
@@ -777,9 +769,7 @@ impl EditorApp {
 
                         for id in dolls {
                             if let Some(doll) = self.ppd.get_doll(id) {
-                                let is_actived_doll = self
-                                    .actived_doll
-                                    .map_or(false, |actived_doll| actived_doll == id);
+                                let is_actived_doll = self.actived_doll == Some(id);
 
                                 ui.add(|ui: &mut Ui| {
                                     let desc = if doll.desc.is_empty() {
@@ -859,7 +849,7 @@ impl EditorApp {
                                     ui,
                                 );
                             } else {
-                                let fragment = id.map(|id| self.ppd.get_fragment_mut(id)).flatten();
+                                let fragment = id.and_then(|id| self.ppd.get_fragment_mut(id));
 
                                 if let Some(fragment) = fragment {
                                     ui_fragment_window_grid(
@@ -877,21 +867,19 @@ impl EditorApp {
                                 ui.add(Tooltip::new("It's required."));
                             });
 
-                            let texture = if is_create_mode {
-                                adapter_fragment
-                                    .image
-                                    .texture
-                                    .as_ref()
-                                    .map(|texture| TextureData {
-                                        width: adapter_fragment.image.width,
-                                        height: adapter_fragment.image.height,
-                                        texture: texture.clone(),
+                            let texture =
+                                if is_create_mode {
+                                    adapter_fragment.image.texture.as_ref().map(|texture| {
+                                        TextureData {
+                                            width: adapter_fragment.image.width,
+                                            height: adapter_fragment.image.height,
+                                            texture: texture.clone(),
+                                        }
                                     })
-                            } else {
-                                let fragment = id.map(|id| self.ppd.get_fragment_mut(id)).flatten();
+                                } else {
+                                    let fragment = id.and_then(|id| self.ppd.get_fragment_mut(id));
 
-                                fragment
-                                    .map(|fragment| {
+                                    fragment.and_then(|fragment| {
                                         self.textures_fragment.get(&fragment.id()).map(|texture| {
                                             TextureData {
                                                 width: fragment.image.width,
@@ -900,8 +888,7 @@ impl EditorApp {
                                             }
                                         })
                                     })
-                                    .flatten()
-                            };
+                                };
 
                             ui.horizontal_centered(|ui| {
                                 if ui
@@ -949,10 +936,7 @@ impl EditorApp {
                     ui.scope_builder(builder, |ui| {
                         ui.colored_label(
                             Color32::LIGHT_RED,
-                            self.window_fragment_error
-                                .as_ref()
-                                .map(|err| err.as_str())
-                                .unwrap_or_default(),
+                            self.window_fragment_error.as_deref().unwrap_or_default(),
                         );
                     });
 
@@ -1095,8 +1079,7 @@ impl EditorApp {
                         ui.horizontal_wrapped(|ui| {
                             let actived_slot_candidates = self
                                 .actived_slot
-                                .map(|id| self.ppd.get_slot(id))
-                                .flatten()
+                                .and_then(|id| self.ppd.get_slot(id))
                                 .map(|slot| slot.candidates.clone())
                                 .unwrap_or_default();
 
@@ -1114,11 +1097,7 @@ impl EditorApp {
                                     }
 
                                     ui.add(|ui: &mut Ui| {
-                                        let is_actived_fragment = self
-                                            .actived_fragment
-                                            .map_or(false, |actived_fragment| {
-                                                actived_fragment == id
-                                            });
+                                        let is_actived_fragment = self.actived_fragment == Some(id);
 
                                         let resp = ui.add(
                                             Card::new(self.textures_fragment.get(&id))
@@ -1199,8 +1178,7 @@ impl EditorApp {
                             ui.set_max_width(250.0);
 
                             let slot_data = id
-                                .map(|id| self.ppd.get_slot_mut(id))
-                                .flatten()
+                                .and_then(|id| self.ppd.get_slot_mut(id))
                                 .map(|slot| {
                                     (
                                         &mut slot.desc,
@@ -1408,25 +1386,24 @@ impl EditorApp {
                                 let top_padding = 60.0;
 
                                 let candidates = id
-                                    .map(|id| self.ppd.get_slot(id))
-                                    .flatten()
+                                    .and_then(|id| self.ppd.get_slot(id))
                                     .map(|slot| &slot.candidates)
                                     .unwrap_or_else(|| &adapter_slot.candidates);
 
                                 let can_raise =
-                                    adapter_slot.actived_candidate.map_or(false, |fragment_id| {
+                                    adapter_slot.actived_candidate.is_some_and(|fragment_id| {
                                         candidates
                                             .iter()
                                             .position(|id| *id == fragment_id)
-                                            .map_or(false, |i| i > 0)
+                                            .is_some_and(|i| i > 0)
                                     });
 
                                 let can_lower =
-                                    adapter_slot.actived_candidate.map_or(false, |fragment_id| {
+                                    adapter_slot.actived_candidate.is_some_and(|fragment_id| {
                                         candidates
                                             .iter()
                                             .position(|id| *id == fragment_id)
-                                            .map_or(false, |i| i < candidates.len() - 1)
+                                            .is_some_and(|i| i < candidates.len() - 1)
                                     });
 
                                 ui.vertical(|ui| {
@@ -1521,17 +1498,11 @@ impl EditorApp {
                                                         {
                                                             let is_actived = adapter_slot
                                                                 .actived_candidate
-                                                                .map_or(
-                                                                    false,
-                                                                    |actived_candidate| {
-                                                                        actived_candidate
-                                                                            == *candidate_id
-                                                                    },
-                                                                );
+                                                                == Some(*candidate_id);
 
                                                             let texture = self
                                                                 .textures_fragment
-                                                                .get(&candidate_id);
+                                                                .get(candidate_id);
 
                                                             let resp = ui.add(
                                                                 FragmentEntry::new(candidate)
@@ -1574,7 +1545,7 @@ impl EditorApp {
 
                                     if ui
                                         .add_enabled(
-                                            adapter_slot.filtered_fragments.len() > 0,
+                                            !adapter_slot.filtered_fragments.is_empty(),
                                             Button::new(icon_to_char(Icon::FirstPage).to_string()),
                                         )
                                         .on_hover_text(
@@ -1590,7 +1561,7 @@ impl EditorApp {
 
                                     if ui
                                         .add_enabled(
-                                            adapter_slot.actived_fragments.len() > 0,
+                                            !adapter_slot.actived_fragments.is_empty(),
                                             Button::new(
                                                 icon_to_char(Icon::ChevronLeft).to_string(),
                                             ),
@@ -1603,7 +1574,7 @@ impl EditorApp {
                                             adapter_slot
                                                 .actived_fragments
                                                 .iter()
-                                                .map(|id| *id)
+                                                .copied()
                                                 .collect::<Vec<u32>>(),
                                         ));
                                     }
@@ -1626,7 +1597,7 @@ impl EditorApp {
 
                                     if ui
                                         .add_enabled(
-                                            candidates.len() > 0,
+                                            !candidates.is_empty(),
                                             Button::new(icon_to_char(Icon::LastPage).to_string()),
                                         )
                                         .on_hover_text("Remove all fragments from candidates")
@@ -1773,10 +1744,7 @@ impl EditorApp {
                     ui.scope_builder(builder, |ui| {
                         ui.colored_label(
                             Color32::LIGHT_RED,
-                            self.window_slot_error
-                                .as_ref()
-                                .map(|err| err.as_str())
-                                .unwrap_or_default(),
+                            self.window_slot_error.as_deref().unwrap_or_default(),
                         );
                     });
 
@@ -1797,7 +1765,7 @@ impl EditorApp {
         });
 
         fn ui_positions(
-            positions: &mut Vec<Point>,
+            positions: &mut [Point],
             actived_position: &mut Option<usize>,
             ui: &mut Ui,
         ) -> bool {

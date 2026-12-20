@@ -103,7 +103,7 @@ pub enum Action {
 }
 
 impl EditorApp {
-    pub(super) fn handle_actions(&mut self, ctx: &Context, frame: &mut Frame) -> Result<()> {
+    pub(super) fn handle_actions(&mut self, ctx: &Context, _frame: &mut Frame) -> Result<()> {
         while let Some(action) = self.actions.pop_front() {
             match action {
                 Action::AppQuit => ctx.send_viewport_cmd(ViewportCommand::Close),
@@ -168,8 +168,7 @@ impl EditorApp {
                 }
                 Action::CandidateLower(slot_id, fragment_id) => {
                     let candidates = slot_id
-                        .map(|id| self.ppd.get_slot_mut(id))
-                        .flatten()
+                        .and_then(|id| self.ppd.get_slot_mut(id))
                         .map(|slot| &mut slot.candidates)
                         .or_else(|| {
                             self.adapter_slot
@@ -183,8 +182,7 @@ impl EditorApp {
                 }
                 Action::CandidateLowerBottom(slot_id, fragment_id) => {
                     let candidates = slot_id
-                        .map(|id| self.ppd.get_slot_mut(id))
-                        .flatten()
+                        .and_then(|id| self.ppd.get_slot_mut(id))
                         .map(|slot| &mut slot.candidates)
                         .or_else(|| {
                             self.adapter_slot
@@ -198,8 +196,7 @@ impl EditorApp {
                 }
                 Action::CandidateRaise(slot_id, fragment_id) => {
                     let candidates = slot_id
-                        .map(|id| self.ppd.get_slot_mut(id))
-                        .flatten()
+                        .and_then(|id| self.ppd.get_slot_mut(id))
                         .map(|slot| &mut slot.candidates)
                         .or_else(|| {
                             self.adapter_slot
@@ -213,8 +210,7 @@ impl EditorApp {
                 }
                 Action::CandidateRaiseTop(slot_id, fragment_id) => {
                     let candidates = slot_id
-                        .map(|id| self.ppd.get_slot_mut(id))
-                        .flatten()
+                        .and_then(|id| self.ppd.get_slot_mut(id))
                         .map(|slot| &mut slot.candidates)
                         .or_else(|| {
                             self.adapter_slot
@@ -396,9 +392,11 @@ impl EditorApp {
                     let newly_save = self.config.file_path.is_none();
 
                     if let Some(path) = self.config.file_path.clone().or_else(|| {
-                        let name = (!self.ppd.meta.name.is_empty())
-                            .then_some(self.ppd.meta.name.as_str())
-                            .unwrap_or("Untitled");
+                        let name = if !self.ppd.meta.name.is_empty() {
+                            self.ppd.meta.name.as_str()
+                        } else {
+                            "Untitled"
+                        };
 
                         let filename = format!("{}.{}", name.replace(" ", "_"), EXTENSION_NAME);
 
@@ -411,9 +409,11 @@ impl EditorApp {
                     }
                 }
                 Action::FileSaveAs => {
-                    let name = (!self.ppd.meta.name.is_empty())
-                        .then_some(self.ppd.meta.name.as_str())
-                        .unwrap_or("Untitled");
+                    let name = if !self.ppd.meta.name.is_empty() {
+                        self.ppd.meta.name.as_str()
+                    } else {
+                        "Untitled"
+                    };
 
                     if let Some(path) =
                         create_file(&format!("{}.{}", name.replace(" ", "_"), EXTENSION_NAME))
@@ -614,16 +614,18 @@ impl EditorApp {
                     }
                 }
                 Action::OpenViewer => {
+                    #[cfg(not(feature = "flatpak"))]
                     if let Some(path) = &self.config.file_path {
-                        #[cfg(not(feature = "flatpak"))]
                         Command::new(crate::viewer::APP_CMD)
-                            .args(&["-o", &path.to_string_lossy().to_string()])
+                            .args(["-o", path.to_string_lossy().as_ref()])
                             .spawn()
                             .map_err(|e| anyhow!(e))?;
+                    }
 
-                        #[cfg(feature = "flatpak")]
+                    #[cfg(feature = "flatpak")]
+                    if self.config.file_path.is_some() {
                         Command::new("flatpak")
-                            .args(&["run", crate::viewer::APP_ID])
+                            .args(["run", crate::viewer::APP_ID])
                             .spawn()
                             .map_err(|e| anyhow!(e))?;
                     }
@@ -666,7 +668,7 @@ impl EditorApp {
                     self.adapter_fragment = None;
                     self.adapter_slot = None;
 
-                    self.actived_doll = ppd.dolls().nth(0).and_then(|(id, _)| Some(*id));
+                    self.actived_doll = ppd.dolls().nth(0).map(|(id, _)| *id);
                     self.actived_fragment = None;
                     self.adapter_slot = None;
 
@@ -691,8 +693,7 @@ impl EditorApp {
                 }
                 Action::SlotAddCandidate(slot_id, fragment_id) => {
                     let candidates = slot_id
-                        .map(|id| self.ppd.get_slot_mut(id))
-                        .flatten()
+                        .and_then(|id| self.ppd.get_slot_mut(id))
                         .map(|slot| &mut slot.candidates)
                         .or_else(|| {
                             self.adapter_slot
@@ -706,8 +707,7 @@ impl EditorApp {
                 }
                 Action::SlotAddCandidates(slot_id, fragments) => {
                     let candidates = slot_id
-                        .map(|id| self.ppd.get_slot_mut(id))
-                        .flatten()
+                        .and_then(|id| self.ppd.get_slot_mut(id))
                         .map(|slot| &mut slot.candidates)
                         .or_else(|| {
                             self.adapter_slot
@@ -727,8 +727,7 @@ impl EditorApp {
                 }
                 Action::SlotAddPosition(id) => {
                     let positions = id
-                        .map(|id| self.ppd.get_slot_mut(id))
-                        .flatten()
+                        .and_then(|id| self.ppd.get_slot_mut(id))
                         .map(|slot| &mut slot.positions)
                         .or_else(|| {
                             self.adapter_slot
@@ -892,8 +891,7 @@ impl EditorApp {
                 }
                 Action::SlotRemoveCandidate(slot_id, fragment_id) => {
                     let candidates = slot_id
-                        .map(|id| self.ppd.get_slot_mut(id))
-                        .flatten()
+                        .and_then(|id| self.ppd.get_slot_mut(id))
                         .map(|slot| &mut slot.candidates)
                         .or_else(|| {
                             self.adapter_slot
@@ -909,8 +907,7 @@ impl EditorApp {
                 }
                 Action::SlotRemoveCandidates(slot_id, fragments) => {
                     let candidates = slot_id
-                        .map(|id| self.ppd.get_slot_mut(id))
-                        .flatten()
+                        .and_then(|id| self.ppd.get_slot_mut(id))
                         .map(|slot| &mut slot.candidates)
                         .or_else(|| {
                             self.adapter_slot
@@ -937,8 +934,7 @@ impl EditorApp {
                 }
                 Action::SlotRemovePosition(id, index) => {
                     let positions = id
-                        .map(|id| self.ppd.get_slot_mut(id))
-                        .flatten()
+                        .and_then(|id| self.ppd.get_slot_mut(id))
                         .map(|slot| &mut slot.positions)
                         .or_else(|| {
                             self.adapter_slot
@@ -961,7 +957,7 @@ impl EditorApp {
                     self.viewport.offset = Vec2::ZERO;
                 }
                 Action::ViewportFit => {
-                    let doll = self.actived_doll.map(|id| self.ppd.get_doll(id)).flatten();
+                    let doll = self.actived_doll.and_then(|id| self.ppd.get_doll(id));
 
                     if let Some(doll) = doll {
                         let doll_rect = allocate_size_fit_in_rect(
@@ -1051,13 +1047,13 @@ impl EditorApp {
                     .filtered_fragments
                     .iter()
                     .filter(|id| {
-                        self.ppd.get_fragment(**id).map_or(false, |fragment| {
+                        self.ppd.get_fragment(**id).is_some_and(|fragment| {
                             fragment
                                 .desc
                                 .contains(&adapter_slot.fragments_filter_keyword)
                         })
                     })
-                    .map(|v| *v)
+                    .copied()
                     .collect();
             }
         }
@@ -1099,7 +1095,7 @@ impl EditorApp {
     }
 }
 
-fn lower_in_vec<T: PartialEq>(element: T, vec: &mut Vec<T>) {
+fn lower_in_vec<T: PartialEq>(element: T, vec: &mut [T]) {
     if let Some(position) = vec
         .iter()
         .position(|v| *v == element)
@@ -1123,7 +1119,7 @@ fn lower_bottom_in_vec<T: PartialEq>(element: T, vec: &mut Vec<T>) {
     }
 }
 
-fn raise_in_vec<T: PartialEq>(element: T, vec: &mut Vec<T>) {
+fn raise_in_vec<T: PartialEq>(element: T, vec: &mut [T]) {
     if let Some(position) = vec
         .iter()
         .position(|v| *v == element)

@@ -74,7 +74,7 @@ impl<'a> Widget for FragmentEntry<'a> {
                     ui.style()
                         .text_styles
                         .get(&TextStyle::Button)
-                        .map(|font| font.clone())
+                        .cloned()
                         .unwrap_or_default(),
                     ui.visuals().text_color(),
                     preview_rect_size.x - padding - padding,

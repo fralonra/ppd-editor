@@ -5,6 +5,8 @@ use eframe::{
 
 use crate::common::{allocate_size_center_in_rect, TextureData};
 
+type UiFn<'a> = Box<dyn 'a + FnOnce(&mut Ui)>;
+
 pub struct Card<'a> {
     size: f32,
     rounding: f32,
@@ -14,7 +16,7 @@ pub struct Card<'a> {
     desc: &'a str,
     texture: Option<&'a TextureData>,
 
-    placeholder_ui: Option<Box<dyn 'a + FnOnce(&mut Ui)>>,
+    placeholder_ui: Option<UiFn<'a>>,
 }
 
 impl<'a> Widget for Card<'a> {
@@ -59,7 +61,7 @@ impl<'a> Widget for Card<'a> {
             ui.style()
                 .text_styles
                 .get(&TextStyle::Button)
-                .map(|font| font.clone())
+                .cloned()
                 .unwrap_or_default(),
             ui.visuals().strong_text_color(),
             rect.size().x - padding - padding,
@@ -105,10 +107,10 @@ impl<'a> Card<'a> {
         }
     }
 
-    pub fn add_placeholder_ui(mut self, add_contents: impl 'a + FnOnce(&mut Ui)) -> Self {
-        self.placeholder_ui = Some(Box::new(add_contents));
-        self
-    }
+    // pub fn add_placeholder_ui(mut self, add_contents: impl 'a + FnOnce(&mut Ui)) -> Self {
+    //     self.placeholder_ui = Some(Box::new(add_contents));
+    //     self
+    // }
 
     pub fn desc(mut self, desc: &'a str) -> Self {
         self.desc = desc;
@@ -120,18 +122,18 @@ impl<'a> Card<'a> {
         self
     }
 
-    pub fn preview_auto_resize(mut self, preview_auto_resize: bool) -> Self {
-        self.preview_auto_resize = preview_auto_resize;
-        self
-    }
+    // pub fn preview_auto_resize(mut self, preview_auto_resize: bool) -> Self {
+    //     self.preview_auto_resize = preview_auto_resize;
+    //     self
+    // }
 
     pub fn rounding(mut self, rounding: f32) -> Self {
         self.rounding = rounding;
         self
     }
 
-    pub fn size(mut self, size: f32) -> Self {
-        self.size = size;
-        self
-    }
+    // pub fn size(mut self, size: f32) -> Self {
+    //     self.size = size;
+    //     self
+    // }
 }

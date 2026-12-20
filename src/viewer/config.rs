@@ -1,11 +1,6 @@
 use std::path::PathBuf;
 
+#[derive(Default)]
 pub struct Config {
     pub file_path: Option<PathBuf>,
-}
-
-impl Default for Config {
-    fn default() -> Self {
-        Self { file_path: None }
-    }
 }

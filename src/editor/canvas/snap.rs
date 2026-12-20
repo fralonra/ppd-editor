@@ -35,23 +35,23 @@ pub(super) fn drag_snap(input: &SnapInput, basis_rects: Vec<Rect>, tolerance: f3
     let mut output = SnapOutput::default();
 
     for rect in basis_rects {
-        snap_to_point(rect.center(), &input, &mut output, tolerance);
+        snap_to_point(rect.center(), input, &mut output, tolerance);
 
-        snap_to_point(rect.left_top(), &input, &mut output, tolerance);
+        snap_to_point(rect.left_top(), input, &mut output, tolerance);
 
-        snap_to_point(rect.center_top(), &input, &mut output, tolerance);
+        snap_to_point(rect.center_top(), input, &mut output, tolerance);
 
-        snap_to_point(rect.right_top(), &input, &mut output, tolerance);
+        snap_to_point(rect.right_top(), input, &mut output, tolerance);
 
-        snap_to_point(rect.right_center(), &input, &mut output, tolerance);
+        snap_to_point(rect.right_center(), input, &mut output, tolerance);
 
-        snap_to_point(rect.right_bottom(), &input, &mut output, tolerance);
+        snap_to_point(rect.right_bottom(), input, &mut output, tolerance);
 
-        snap_to_point(rect.center_bottom(), &input, &mut output, tolerance);
+        snap_to_point(rect.center_bottom(), input, &mut output, tolerance);
 
-        snap_to_point(rect.left_bottom(), &input, &mut output, tolerance);
+        snap_to_point(rect.left_bottom(), input, &mut output, tolerance);
 
-        snap_to_point(rect.left_center(), &input, &mut output, tolerance);
+        snap_to_point(rect.left_center(), input, &mut output, tolerance);
     }
 
     output

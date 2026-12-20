@@ -4,7 +4,7 @@ use super::{actions::Action, example::Example, EditorApp};
 
 impl EditorApp {
     pub(super) fn menu_doll(&mut self, ui: &mut Ui, id: Option<u32>) {
-        let doll = id.map(|id| self.ppd.get_doll(id)).flatten();
+        let doll = id.and_then(|id| self.ppd.get_doll(id));
 
         if ui.button("New Doll").clicked() {
             self.actions.push_back(Action::DollCreate);
@@ -35,7 +35,7 @@ impl EditorApp {
     }
 
     pub(super) fn menu_fragment(&mut self, ui: &mut Ui, id: Option<u32>) {
-        let fragment = id.map(|id| self.ppd.get_fragment(id)).flatten();
+        let fragment = id.and_then(|id| self.ppd.get_fragment(id));
 
         if ui.button("New Fragment").clicked() {
             self.actions.push_back(Action::FragmentCreate);
@@ -62,7 +62,7 @@ impl EditorApp {
     }
 
     pub(super) fn menu_slot(&mut self, ui: &mut Ui, id: Option<u32>) {
-        let slot = id.map(|id| self.ppd.get_slot(id)).flatten();
+        let slot = id.and_then(|id| self.ppd.get_slot(id));
 
         if ui.button("New Slot").clicked() {
             self.actions.push_back(Action::SlotCreate);

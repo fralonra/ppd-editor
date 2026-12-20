@@ -1,7 +1,4 @@
-use std::{
-    fs::write,
-    path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use anyhow::Result;
 use paperdoll_tar::{
@@ -63,10 +60,10 @@ pub fn select_textures() -> Option<Vec<PathBuf>> {
         .pick_files()
 }
 
-pub fn write_file<P, C>(path: P, contents: C) -> Result<()>
-where
-    P: AsRef<Path>,
-    C: AsRef<[u8]>,
-{
-    Ok(write(path, contents)?)
-}
+// pub fn write_file<P, C>(path: P, contents: C) -> Result<()>
+// where
+//     P: AsRef<Path>,
+//     C: AsRef<[u8]>,
+// {
+//     Ok(write(path, contents)?)
+// }

@@ -24,13 +24,13 @@ where
         self.data.clear();
     }
 
-    pub fn iter(&self) -> Iter<T> {
+    pub fn iter(&self) -> Iter<'_, T> {
         self.data.iter()
     }
 
-    pub fn len(&self) -> usize {
-        self.data.len()
-    }
+    // pub fn len(&self) -> usize {
+    //     self.data.len()
+    // }
 
     pub fn push(&mut self, value: T) {
         if let Some(position) = self.data.iter().position(|v| *v == value) {

@@ -26,7 +26,7 @@ pub enum Action {
     FileOpen,
     FileOpenPath(PathBuf),
     OpenEditor,
-    PpdChanged(Option<PaperdollFactory>),
+    PpdChanged(Box<Option<PaperdollFactory>>),
     RecentFilesClean,
     SlotFragmentChanged(u32, isize),
     TextureUpdate,
@@ -39,7 +39,7 @@ pub enum Action {
 }
 
 impl ViewerApp {
-    pub(super) fn handle_actions(&mut self, ctx: &Context, frame: &mut Frame) -> Result<()> {
+    pub(super) fn handle_actions(&mut self, ctx: &Context, _frame: &mut Frame) -> Result<()> {
         while let Some(action) = self.actions.pop_front() {
             match action {
                 Action::AppQuit => ctx.send_viewport_cmd(ViewportCommand::Close),
@@ -90,22 +90,24 @@ impl ViewerApp {
                     self.storage.recent_files.push(path);
                 }
                 Action::OpenEditor => {
+                    #[cfg(not(feature = "flatpak"))]
                     if let Some(path) = &self.config.file_path {
-                        #[cfg(not(feature = "flatpak"))]
                         Command::new(crate::editor::APP_CMD)
-                            .args(&["-o", &path.to_string_lossy().to_string()])
+                            .args(["-o", path.to_string_lossy().as_ref()])
                             .spawn()
                             .map_err(|e| anyhow!(e))?;
+                    }
 
-                        #[cfg(feature = "flatpak")]
+                    #[cfg(feature = "flatpak")]
+                    if self.config.file_path.is_some() {
                         Command::new("flatpak")
-                            .args(&["run", crate::editor::APP_ID])
+                            .args(["run", crate::editor::APP_ID])
                             .spawn()
                             .map_err(|e| anyhow!(e))?;
                     }
                 }
                 Action::PpdChanged(ppd) => {
-                    let Some(ppd) = ppd else {
+                    let Some(ppd) = *ppd else {
                         self.ppd = None;
 
                         continue;
@@ -141,7 +143,7 @@ impl ViewerApp {
                         if candidate_index >= 0 {
                             if let Some(slot) = ppd.get_slot(slot_id) {
                                 if let Some(fragment_id) =
-                                    slot.candidates.iter().nth(candidate_index as usize)
+                                    slot.candidates.get(candidate_index as usize)
                                 {
                                     self.paperdoll.slot_map.insert(slot_id, *fragment_id);
                                 }
@@ -168,8 +170,7 @@ impl ViewerApp {
                     let doll = self
                         .ppd
                         .as_ref()
-                        .map(|ppd| ppd.get_doll(self.paperdoll.doll))
-                        .flatten();
+                        .and_then(|ppd| ppd.get_doll(self.paperdoll.doll));
 
                     if let Some(doll) = doll {
                         let doll_rect = allocate_size_fit_in_rect(
@@ -205,7 +206,8 @@ impl ViewerApp {
     {
         let ppd = paperdoll_tar::load(&path)?;
 
-        self.actions.push_back(Action::PpdChanged(Some(ppd)));
+        self.actions
+            .push_back(Action::PpdChanged(Box::new(Some(ppd))));
 
         self.config.file_path = Some(path.as_ref().to_path_buf());
 

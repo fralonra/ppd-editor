@@ -7,12 +7,8 @@ mod ui;
 
 use std::collections::{HashMap, VecDeque};
 
-use eframe::{
-    egui::{Context, Ui},
-    App, CreationContext, Frame,
-};
+use eframe::{egui::Ui, App, CreationContext, Frame};
 use paperdoll_tar::paperdoll::{Paperdoll, PaperdollFactory};
-use which::which;
 
 use crate::{
     common::{load_fonts, setup_style, TextureData},
@@ -21,9 +17,9 @@ use crate::{
 
 use self::{actions::Action, config::Config, shortcut::Shortcut, storage::Storage};
 
-pub const APP_CMD: &'static str = "ppd-viewer";
-pub const APP_ID: &'static str = "io.github.fralonra.PpdViewer";
-pub const APP_TITLE: &'static str = "Paperdoll Viewer";
+pub const APP_CMD: &str = "ppd-viewer";
+pub const APP_ID: &str = "io.github.fralonra.PpdViewer";
+pub const APP_TITLE: &str = "Paperdoll Viewer";
 
 struct ViewerApp {
     actions: VecDeque<Action>,
@@ -85,12 +81,15 @@ impl ViewerApp {
         }
 
         #[cfg(not(feature = "flatpak"))]
-        let has_editor_installed = which(crate::editor::APP_CMD).is_ok();
+        let has_editor_installed = which::which(crate::editor::APP_CMD).is_ok();
         #[cfg(feature = "flatpak")]
         let has_editor_installed = true;
 
         Self {
-            actions: VecDeque::from([Action::PpdChanged(ppd), Action::AppTitleChanged(path)]),
+            actions: VecDeque::from([
+                Action::PpdChanged(Box::new(ppd)),
+                Action::AppTitleChanged(path),
+            ]),
             config,
             shortcut: Shortcut::default(),
             storage,

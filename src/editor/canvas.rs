@@ -42,7 +42,7 @@ enum DragRestrict {
 enum RatioKeepOptions {
     #[default]
     Idle,
-    MinX,
+    // MinX,
     MinY,
     MaxX,
     MaxY,
@@ -55,7 +55,7 @@ impl EditorApp {
             .scroll_source(ScrollSource::NONE)
             .scroll_bar_visibility(ScrollBarVisibility::AlwaysHidden)
             .show(ui, |ui| {
-                let Some(doll) = self.actived_doll.map(|id| self.ppd.get_doll(id)).flatten() else {
+                let Some(doll) = self.actived_doll.and_then(|id| self.ppd.get_doll(id)) else {
                     return;
                 };
 
@@ -76,10 +76,10 @@ impl EditorApp {
 
                 self.viewport.rect = viewport_rect;
 
-                if viewport_resp.drag_started_by(PointerButton::Primary) {
-                    if !self.window_slot_visible {
-                        self.actived_slot = None;
-                    }
+                if viewport_resp.drag_started_by(PointerButton::Primary)
+                    && !self.window_slot_visible
+                {
+                    self.actived_slot = None;
                 }
 
                 if viewport_resp.dragged_by(PointerButton::Secondary) {
@@ -176,9 +176,7 @@ impl EditorApp {
                         continue;
                     };
 
-                    let is_actived_slot = self
-                        .actived_slot
-                        .map_or(false, |actived_slot| actived_slot == slot_id);
+                    let is_actived_slot = self.actived_slot == Some(slot_id);
                     let is_visible = self.visible_slots.contains(&slot_id);
                     let is_locked = self.locked_slots.contains(&slot_id);
 
@@ -219,20 +217,18 @@ impl EditorApp {
                             let fragment = is_actived_slot
                                 .then(|| {
                                     self.actived_fragment
-                                        .map(|id| {
+                                        .and_then(|id| {
                                             slot.candidates
                                                 .contains(&id)
                                                 .then(|| self.ppd.get_fragment(id))
                                         })
-                                        .flatten()
                                         .flatten()
                                 })
                                 .flatten()
                                 .or_else(|| {
                                     slot.candidates
                                         .first()
-                                        .map(|id| self.ppd.get_fragment(*id))
-                                        .flatten()
+                                        .and_then(|id| self.ppd.get_fragment(*id))
                                 });
 
                             if let Some(fragment) = fragment {
@@ -767,7 +763,7 @@ impl EditorApp {
 
                                     if dragged || control_point_dragged {
                                         if let Some(position) =
-                                            new_positions.iter_mut().nth(position_index)
+                                            new_positions.get_mut(position_index)
                                         {
                                             let mut top_left =
                                                 ((min - doll_rect.min) / scale).round();

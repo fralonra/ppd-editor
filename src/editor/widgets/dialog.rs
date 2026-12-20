@@ -13,10 +13,7 @@ pub enum DialogResponse {
 
 impl DialogResponse {
     fn is_some(&self) -> bool {
-        match self {
-            Self::Idle => false,
-            _ => true,
-        }
+        !matches!(self, Self::Idle)
     }
 }
 

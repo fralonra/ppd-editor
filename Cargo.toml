@@ -4,7 +4,6 @@ version = "0.1.2"
 authors = ["Fralonra <zoronlivingston@gmail.com>"]
 description = "Editor for 2D paperdoll file"
 edition = "2021"
-homepage = "https://github.com/fralonra/ppd-editor"
 license = "MIT"
 repository = "https://github.com/fralonra/ppd-editor"
 

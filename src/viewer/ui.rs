@@ -66,7 +66,7 @@ impl ViewerApp {
 
                     ui.strong(format!(" v{} {}", env!("CARGO_PKG_VERSION"), hash));
 
-                    if let Some(homepage) = option_env!("CARGO_PKG_HOMEPAGE") {
+                    if let Some(homepage) = option_env!("CARGO_PKG_REPOSITORY") {
                         ui.hyperlink(homepage);
                     }
                 });
@@ -227,13 +227,12 @@ impl ViewerApp {
                                 .button(icon_to_char(Icon::ChevronLeft).to_string())
                                 .clicked()
                             {
-                                if let Some(current_index) = self.slot_index_map.get_mut(&id) {
+                                if let Some(current_index) = self.slot_index_map.get_mut(id) {
                                     *current_index -= 1;
 
-                                    if *current_index < 0 {
-                                        if slot.required || *current_index < -1 {
-                                            *current_index = slot.candidates.len() as isize - 1;
-                                        }
+                                    if *current_index < 0 && (slot.required || *current_index < -1)
+                                    {
+                                        *current_index = slot.candidates.len() as isize - 1;
                                     }
 
                                     self.actions.push_back(Action::SlotFragmentChanged(
@@ -251,7 +250,7 @@ impl ViewerApp {
 
                             ui.scope_builder(builder, |ui| {
                                 ui.centered_and_justified(|ui| {
-                                    let desc = self.slot_index_map.get(&id).map_or(
+                                    let desc = self.slot_index_map.get(id).map_or(
                                         "Error: index not found",
                                         |index| {
                                             if *index < -1 {
@@ -266,21 +265,19 @@ impl ViewerApp {
                                                 };
                                             }
 
-                                            let fragment = slot
-                                                .candidates
-                                                .iter()
-                                                .nth(*index as usize)
-                                                .map(|fragment_id| ppd.get_fragment(*fragment_id))
-                                                .flatten();
+                                            let fragment =
+                                                slot.candidates.get(*index as usize).and_then(
+                                                    |fragment_id| ppd.get_fragment(*fragment_id),
+                                                );
 
                                             fragment.map_or(
                                                 "Error: fragment not found",
                                                 |fragment| {
-                                                    fragment
-                                                        .desc
-                                                        .is_empty()
-                                                        .then_some("-")
-                                                        .unwrap_or(fragment.desc.as_str())
+                                                    if fragment.desc.is_empty() {
+                                                        "-"
+                                                    } else {
+                                                        fragment.desc.as_str()
+                                                    }
                                                 },
                                             )
                                         },
@@ -294,7 +291,7 @@ impl ViewerApp {
                                 .button(icon_to_char(Icon::ChevronRight).to_string())
                                 .clicked()
                             {
-                                if let Some(current_index) = self.slot_index_map.get_mut(&id) {
+                                if let Some(current_index) = self.slot_index_map.get_mut(id) {
                                     *current_index += 1;
 
                                     if *current_index >= slot.candidates.len() as isize {
@@ -329,7 +326,7 @@ impl ViewerApp {
 
                 ui.strong(format!(" v{} {}", env!("CARGO_PKG_VERSION"), hash));
 
-                if let Some(homepage) = option_env!("CARGO_PKG_HOMEPAGE") {
+                if let Some(homepage) = option_env!("CARGO_PKG_REPOSITORY") {
                     ui.hyperlink(homepage);
                 }
 
@@ -422,12 +419,12 @@ fn map_doll_title(doll: &Doll) -> String {
     doll.desc
         .is_empty()
         .then_some(format!("Unnamed Doll - {}", doll.id()))
-        .map_or(doll.desc.clone(), |s| s)
+        .unwrap_or(doll.desc.clone())
 }
 
 fn map_slot_title(slot: &Slot) -> String {
     slot.desc
         .is_empty()
         .then_some(format!("Unnamed Slot - {}", slot.id()))
-        .map_or(slot.desc.clone(), |s| s)
+        .unwrap_or(slot.desc.clone())
 }

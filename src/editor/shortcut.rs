@@ -78,10 +78,9 @@ impl EditorApp {
                 }
             }
 
-            if self.actived_doll.is_some() && self.slot_copy.is_some() {
-                if i.consume_shortcut(&self.shortcut.slot_paste) {
-                    self.actions
-                        .push_back(Action::SlotPaste(self.actived_doll.unwrap()));
+            if let Some(doll) = self.actived_doll {
+                if self.slot_copy.is_some() && i.consume_shortcut(&self.shortcut.slot_paste) {
+                    self.actions.push_back(Action::SlotPaste(doll));
                 }
             }
 
@@ -127,12 +126,11 @@ impl EditorApp {
                     .push_back(Action::ViewportZoomTo(self.viewport.scale * 0.5));
             }
 
-            if i.consume_shortcut(&self.shortcut.slot_duplicate) {
-                if self.actived_doll.is_some() && self.actived_slot.is_some() {
-                    self.actions.push_back(Action::SlotDuplicate(
-                        self.actived_doll.unwrap(),
-                        self.actived_slot.unwrap(),
-                    ));
+            if let Some(doll) = self.actived_doll {
+                if let Some(slot) = self.actived_slot {
+                    if i.consume_shortcut(&self.shortcut.slot_duplicate) {
+                        self.actions.push_back(Action::SlotDuplicate(doll, slot));
+                    }
                 }
             }
         });

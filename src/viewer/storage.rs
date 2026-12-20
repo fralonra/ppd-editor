@@ -6,7 +6,7 @@ use crate::fixed_vec::FixedVec;
 
 const RECENT_FILE_COUNT: usize = 5;
 
-const KEY_RECENT_FILES: &'static str = "recent_files";
+const KEY_RECENT_FILES: &str = "recent_files";
 
 pub struct Storage {
     pub recent_files: FixedVec<PathBuf>,
