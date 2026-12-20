@@ -4,7 +4,10 @@
 
 <h1 align="center">PpdEditor</h1>
 
+[![Build](https://github.com/fralonra/ppd-editor/actions/workflows/build.yml/badge.svg)](https://github.com/fralonra/ppd-editor/actions/workflows/build.yml)
 ![MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+![Downloads](https://img.shields.io/github/downloads/fralonra/ppd-editor/total)
+![Flathub](https://img.shields.io/flathub/downloads/io.github.fralonra.PpdEditor?label=flathub)
 [![AUR](https://img.shields.io/aur/version/ppd-editor)](https://aur.archlinux.org/packages/ppd-editor)
 [![itch.io](https://img.shields.io/badge/itch.io-FA5C5C?style=flat&logo=itchdotio&logoColor=white)](https://zoron.itch.io/ppdeditor)
 
