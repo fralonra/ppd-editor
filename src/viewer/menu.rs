@@ -1,4 +1,4 @@
-use eframe::egui::{Button, MenuBar, Ui};
+use eframe::egui::{global_theme_preference_buttons, Button, MenuBar, Ui};
 
 use super::{actions::Action, ViewerApp};
 
@@ -143,6 +143,8 @@ impl ViewerApp {
                 {
                     self.actions.push_back(Action::ViewportFit);
                 }
+
+                global_theme_preference_buttons(ui);
             });
 
             ui.menu_button("Help", |ui| {
