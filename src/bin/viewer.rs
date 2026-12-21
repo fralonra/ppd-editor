@@ -19,7 +19,7 @@ fn main() {
 
     let mut viewport = ViewportBuilder::default()
         .with_app_id(APP_ID)
-        .with_inner_size([1200.0, 700.0]);
+        .with_inner_size([1366.0, 768.0]);
 
     match icon_data::from_png_bytes(include_bytes!("../../build/logo/ppd-viewer.png")) {
         Ok(icon) => viewport = viewport.with_icon(icon),
