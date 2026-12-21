@@ -43,7 +43,7 @@ impl<'a> Widget for SlotEntry<'a> {
         }
 
         ui.painter_at(rect)
-            .galley(rect.min + padding, text, Color32::WHITE);
+            .galley(rect.min + padding, text, ui.visuals().text_color());
 
         response
     }

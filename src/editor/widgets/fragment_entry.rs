@@ -87,8 +87,11 @@ impl<'a> Widget for FragmentEntry<'a> {
                 );
             }
 
-            ui.painter_at(rect_text)
-                .galley(rect_text.min + padding, text, Color32::WHITE);
+            ui.painter_at(rect_text).galley(
+                rect_text.min + padding,
+                text,
+                ui.visuals().text_color(),
+            );
 
             response
         })
