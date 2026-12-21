@@ -69,6 +69,16 @@ impl ViewerApp {
 
                 if ui
                     .add(
+                        Button::new("Close")
+                            .shortcut_text(ui.ctx().format_shortcut(&self.shortcut.file_close)),
+                    )
+                    .clicked()
+                {
+                    self.actions.push_back(Action::PpdChanged(Box::new(None)));
+                }
+
+                if ui
+                    .add(
                         Button::new("Quit")
                             .shortcut_text(ui.ctx().format_shortcut(&self.shortcut.app_quit)),
                     )

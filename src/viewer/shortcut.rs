@@ -7,6 +7,7 @@ use super::{actions::Action, ViewerApp};
 
 pub(super) struct Shortcut {
     pub app_quit: KeyboardShortcut,
+    pub file_close: KeyboardShortcut,
     pub file_open: KeyboardShortcut,
     pub viewport_center: KeyboardShortcut,
     pub viewport_fit: KeyboardShortcut,
@@ -23,6 +24,7 @@ impl Default for Shortcut {
     fn default() -> Self {
         Self {
             app_quit: KeyboardShortcut::new(Modifiers::CTRL, Key::Q),
+            file_close: KeyboardShortcut::new(Modifiers::CTRL, Key::W),
             file_open: KeyboardShortcut::new(Modifiers::CTRL, Key::O),
             viewport_center: KeyboardShortcut::new(Modifiers::CTRL, Key::J),
             viewport_fit: KeyboardShortcut::new(Modifiers::CTRL, Key::K),
@@ -40,6 +42,10 @@ impl Default for Shortcut {
 impl ViewerApp {
     pub(super) fn handle_shortcut(&mut self, ctx: &Context) {
         ctx.input_mut(|i| {
+            if i.consume_shortcut(&self.shortcut.file_close) {
+                self.actions.push_back(Action::PpdChanged(Box::new(None)));
+            }
+
             if i.consume_shortcut(&self.shortcut.file_open) {
                 self.actions.push_back(Action::FileOpen);
             }
