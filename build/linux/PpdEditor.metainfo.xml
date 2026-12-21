@@ -1,23 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2023 Fralonra -->
 <component type="desktop-application">
     <id>io.github.fralonra.PpdEditor</id>
-    <name>PpdEditor</name>
-    <developer_name>fralonra</developer_name>
-    <summary>2D paper doll editor</summary>
     <metadata_license>CC0-1.0</metadata_license>
     <project_license>MIT</project_license>
+    <name>PpdEditor</name>
+    <summary>2D paper doll editor</summary>
+    <developer id="io.github.fralonra">
+        <name>Fralonra</name>
+    </developer>
+
     <description>
-        <p>
-            Editor for paperdoll, a 2D pixel-based stationary paper doll model.
-        </p>
-        <p>
-            Please visit the related sites for details:
-        </p>
-        <ul>
-            <li>The paper doll model: https://github.com/fralonra/paperdoll</li>
-            <li>The editor: https://github.com/fralonra/ppd-editor</li>
-        </ul>
+        <p>PpdEditor is an editor for paperdoll projects: static 2D pixel-art compositions assembled from dolls, slots, and reusable image fragments.</p>
+        <p>Please visit the related sites for details.</p>
     </description>
+
+    <launchable type="desktop-id">io.github.fralonra.PpdEditor.desktop</launchable>
+
     <categories>
         <category>Graphics</category>
         <category>2DGraphics</category>
@@ -27,14 +26,16 @@
         <keyword>gamedev</keyword>
         <keyword>paperdoll</keyword>
     </keywords>
+
+    <branding>
+        <color type="primary" scheme_preference="light">#b0cdf2</color>
+        <color type="primary" scheme_preference="dark">#283d57</color>
+    </branding>
+    <content_rating type="oars-1.1" />
+
     <url type="homepage">https://github.com/fralonra/ppd-editor/</url>
     <url type="bugtracker">https://github.com/fralonra/ppd-editor/issues</url>
-    <launchable type="desktop-id">io.github.fralonra.PpdEditor.desktop</launchable>
-    <releases>
-        <release version="0.2.0" date="2026-12-21"/>
-        <release version="0.1.2" date="2024-12-10"/>
-        <release version="0.1.1" date="2023-08-10"/>
-    </releases>
+
     <screenshots>
         <screenshot type="default">
             <image>https://raw.githubusercontent.com/fralonra/ppd-editor/master/resources/docs/ppd-editor.png</image>
@@ -49,5 +50,16 @@
             <image>https://raw.githubusercontent.com/fralonra/ppd-editor/master/resources/docs/ppd-viewer.png</image>
         </screenshot>
     </screenshots>
-    <content_rating type="oars-1.1" />
+
+    <releases>
+        <release version="0.2.0" date="2026-12-21">
+            <url type="details">https://github.com/fralonra/ppd-editor/releases/tag/v0.2.0</url>
+        </release>
+        <release version="0.1.2" date="2024-12-10">
+            <url type="details">https://github.com/fralonra/ppd-editor/releases/tag/v0.1.2</url>
+        </release>
+        <release version="0.1.1" date="2023-08-10">
+            <url type="details">https://github.com/fralonra/ppd-editor/releases/tag/v0.1.1</url>
+        </release>
+    </releases>
 </component>
