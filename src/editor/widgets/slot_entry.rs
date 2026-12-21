@@ -1,5 +1,5 @@
 use eframe::{
-    egui::{Color32, Response, Sense, StrokeKind, Ui, Widget, WidgetText},
+    egui::{Response, Sense, StrokeKind, Ui, Widget, WidgetText},
     epaint::vec2,
 };
 use paperdoll_tar::paperdoll::Slot;
