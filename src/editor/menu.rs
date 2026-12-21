@@ -1,4 +1,4 @@
-use eframe::egui::{Button, MenuBar, Ui};
+use eframe::egui::{global_theme_preference_buttons, Button, MenuBar, Ui};
 
 use super::{actions::Action, example::Example, EditorApp};
 
@@ -297,6 +297,8 @@ impl EditorApp {
                         !self.config.canvas_show_slot_boundaries,
                     ));
                 }
+
+                global_theme_preference_buttons(ui);
             });
 
             ui.menu_button("Doll", |ui| {
