@@ -52,8 +52,8 @@
     </screenshots>
 
     <releases>
-        <release version="0.2.0" date="2026-12-21">
-            <url type="details">https://github.com/fralonra/ppd-editor/releases/tag/v0.2.0</url>
+        <release version="0.2.1" date="2026-12-21">
+            <url type="details">https://github.com/fralonra/ppd-editor/releases/tag/v0.2.1</url>
         </release>
         <release version="0.1.2" date="2024-12-10">
             <url type="details">https://github.com/fralonra/ppd-editor/releases/tag/v0.1.2</url>
